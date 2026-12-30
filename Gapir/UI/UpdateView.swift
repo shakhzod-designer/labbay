@@ -5,74 +5,45 @@ import SwiftUI
 /// Asks about a downloaded update: install it and start again, or later.
 struct UpdateView: View {
     @Environment(UpdateChecker.self) private var updates
+    @Environment(AppSettings.self) private var settings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var appeared = false
 
     let close: () -> Void
 
     var body: some View {
         let phase = updates.installer.phase
-        VStack(spacing: 0) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .frame(width: 92, height: 92)
-                .overlay(alignment: .bottomTrailing) { badge(for: phase) }
-                .padding(.top, 30)
-
+        VStack(alignment: .leading, spacing: 0) {
             title(for: phase)
-                .font(.system(size: 21, weight: .bold))
-                .multilineTextAlignment(.center)
+                .font(.system(size: 20, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
-                .padding(.horizontal, 28)
 
             message(for: phase)
+                .font(.system(size: 13))
                 .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
-                .padding(.horizontal, 30)
-
-            actions(for: phase)
-                .frame(height: 36)
-                .padding(.top, 22)
-                .padding(.horizontal, 24)
+                .padding(.top, 8)
 
             footnote(for: phase)
-                .font(.footnote)
+                .font(.system(size: 12))
                 .foregroundStyle(.secondary)
-                .frame(height: 16)
                 .padding(.top, 12)
-                .padding(.bottom, 18)
+
+            actions(for: phase)
+                .frame(maxWidth: .infinity, minHeight: 28, alignment: .trailing)
+                .padding(.top, 22)
         }
-        .frame(width: 400)
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .sheetSurface()
+        .padding([.horizontal, .bottom], 8)
+        .padding(.top, 34)
+        .frame(width: 420)
         .fixedSize(horizontal: false, vertical: true)
-        .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: phase)
-        .onAppear { appeared = true }
+        .windowFrame(settings.theme)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.2), value: phase)
     }
 
     // MARK: Pieces
-
-    @ViewBuilder
-    private func badge(for phase: UpdateInstaller.Phase) -> some View {
-        Group {
-            switch phase {
-            case .failed, .unsupported:
-                Image(systemName: "exclamationmark.circle.fill")
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(.white, .orange)
-            case .idle, .preparing, .ready, .installing:
-                Image(systemName: "arrow.down.circle.fill")
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(.white, .tint)
-                    .symbolEffect(.bounce, options: .nonRepeating, value: appeared && !reduceMotion)
-            }
-        }
-        .font(.system(size: 28))
-        .background(Circle().fill(.background).padding(-2))
-        .offset(x: 4, y: 2)
-        .accessibilityHidden(true)
-    }
 
     @ViewBuilder
     private func title(for phase: UpdateInstaller.Phase) -> some View {
@@ -102,14 +73,14 @@ struct UpdateView: View {
         case .ready:
             HStack(spacing: 10) {
                 Button("Keyinroq", action: close)
-                    .buttonStyle(UpdateButtonStyle())
+                    .buttonStyle(PillButtonStyle())
                     .keyboardShortcut(.cancelAction)
                 Button {
                     updates.installer.install()
                 } label: {
-                    Text("Örnatiş va qayta oçiş").frame(maxWidth: .infinity)
+                    Text("Örnatiş va qayta oçiş")
                 }
-                .buttonStyle(UpdateButtonStyle(prominent: true))
+                .buttonStyle(PillButtonStyle(prominent: true))
                 .keyboardShortcut(.defaultAction)
             }
         case .installing, .preparing, .idle:
@@ -120,15 +91,15 @@ struct UpdateView: View {
         case .failed, .unsupported:
             HStack(spacing: 10) {
                 Button("Yopiş", action: close)
-                    .buttonStyle(UpdateButtonStyle())
+                    .buttonStyle(PillButtonStyle())
                     .keyboardShortcut(.cancelAction)
                 Button {
                     updates.openReleasesPage()
                     close()
                 } label: {
-                    Text("Sahifani oçiş").frame(maxWidth: .infinity)
+                    Text("Sahifani oçiş")
                 }
-                .buttonStyle(UpdateButtonStyle(prominent: true))
+                .buttonStyle(PillButtonStyle(prominent: true))
                 .keyboardShortcut(.defaultAction)
             }
         }
@@ -142,48 +113,7 @@ struct UpdateView: View {
             }
             if case .ready(let version) = phase, let page = updates.notesPage(for: version) {
                 Text(verbatim: "·")
-                Link("Nimalar yangi?", destination: page)
-            }
-        }
-    }
-}
-
-/// The window's buttons, drawn here rather than by the system.
-///
-/// This window comes up while another app is in front, and in a window that is not the active
-/// one the system's prominent button, and tinted glass as well, lose their color: the main
-/// button then looks switched off. A plain fill keeps its color.
-private struct UpdateButtonStyle: ButtonStyle {
-    var prominent = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .fontWeight(prominent ? .semibold : .regular)
-            .foregroundStyle(prominent ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-            .padding(.horizontal, 18)
-            .frame(height: 34)
-            .modifier(Plate(prominent: prominent))
-            .opacity(configuration.isPressed ? 0.75 : 1)
-            .contentShape(Capsule())
-    }
-
-    private struct Plate: ViewModifier {
-        let prominent: Bool
-
-        func body(content: Content) -> some View {
-            if prominent {
-                content
-                    .background(.tint, in: Capsule())
-                    .overlay {
-                        // A little light from above, so that the fill does not look flat.
-                        Capsule()
-                            .fill(LinearGradient(colors: [.white.opacity(0.16), .clear], startPoint: .top, endPoint: .bottom))
-                            .allowsHitTesting(false)
-                    }
-            } else if #available(macOS 26.0, *) {
-                content.glassEffect(.regular.interactive(), in: .capsule)
-            } else {
-                content.background(.quaternary, in: Capsule())
+                Link(destination: page) { Text("Nimalar yangi?").foregroundStyle(.tint) }
             }
         }
     }

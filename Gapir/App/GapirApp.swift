@@ -15,11 +15,15 @@ struct GapirApp: App {
     }
 
     var body: some Scene {
-        // The only scene: Gapir lives in the menu bar and has no main window.
-        Settings {
-            SettingsView()
-                .appEnvironment(.shared)
-        }
+        // SwiftUI wants a scene, but Gapir lives in the menu bar and `WindowCoordinator` makes its
+        // windows: this one is never opened.
+        Settings { EmptyView() }
+            .commands {
+                CommandGroup(replacing: .appSettings) {
+                    Button("Sozlamalar…") { AppEnvironment.shared.windows.showSettings() }
+                        .keyboardShortcut(",")
+                }
+            }
     }
 }
 

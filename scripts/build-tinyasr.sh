@@ -14,6 +14,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$ROOT/Vendor/tinyasr"
 OUT="$ROOT/Vendor/tinyasr-build"
+# tinyasr and tinylid (language identification) in one archive.
+CRATE="$ROOT/Vendor/speech"
+LID="$ROOT/Vendor/tinylid"
 TARGET="aarch64-apple-darwin"
 
 # Keep in sync with deploymentTarget in project.yml, otherwise the linker warns
@@ -42,14 +45,14 @@ fi
 
 if [[ "${1:-}" == "--clean" ]]; then
   echo "==> Cleaning"
-  (cd "$SRC" && cargo clean)
+  (cd "$CRATE" && cargo clean)
   rm -rf "$OUT"
 fi
 
 echo "==> Building tinyasr ($TARGET, macOS $MACOSX_DEPLOYMENT_TARGET+)"
-(cd "$SRC" && cargo build --release --features c-api --target "$TARGET")
+(cd "$CRATE" && cargo build --release --target "$TARGET")
 
-LIB="$SRC/target/$TARGET/release/libtinyasr.a"
+LIB="$CRATE/target/$TARGET/release/libspeech.a"
 HEADER="$SRC/include/tinyasr.h"
 [[ -f "$LIB" ]] || { echo "error: $LIB was not produced" >&2; exit 1; }
 [[ -f "$HEADER" ]] || { echo "error: $HEADER is missing" >&2; exit 1; }
@@ -58,10 +61,12 @@ mkdir -p "$OUT/include"
 # Only touch the outputs when they changed, so Xcode does not relink for nothing.
 cmp -s "$LIB" "$OUT/libtinyasr.a" || cp "$LIB" "$OUT/libtinyasr.a"
 cmp -s "$HEADER" "$OUT/include/tinyasr.h" || cp "$HEADER" "$OUT/include/tinyasr.h"
+cmp -s "$LID/include/tinylid.h" "$OUT/include/tinylid.h" || cp "$LID/include/tinylid.h" "$OUT/include/tinylid.h"
 
 MODULEMAP="$OUT/include/module.modulemap"
 MODULEMAP_CONTENT='module TinyASR {
     header "tinyasr.h"
+    header "tinylid.h"
     link "tinyasr"
     export *
 }'

@@ -57,6 +57,11 @@ enum SelfTest {
             }
             try? await Task.sleep(for: .milliseconds(100))
         }
+        while let status = models.automaticStatus, status != .ready, Date() < deadline {
+            if case .failed = status { break }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        log("automatic language: \(models.automaticStatus.map(describe) ?? "off")")
         let info = models.info
         log("model: ready after \(milliseconds(since: started)) ms; \(models.selectedModelName); languages \(models.activeLanguages) of \(info?.languages ?? []); \(info?.threads ?? 0) threads")
         log("memory with the model loaded: \(megabytes(ProcessUsage.footprint)) MB")

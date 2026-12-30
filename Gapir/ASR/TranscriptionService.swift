@@ -18,6 +18,12 @@ actor TranscriptionService {
     private let engine = ASREngine()
     private var liveGeneration = 0
 
+    // Automatic language: a second recognizer, and tinylid to choose between the two.
+    private let companion = ASREngine()
+    private var detector: LanguageDetector?
+    /// The last language that was certain: where the next recording starts.
+    private var lastLanguage: String?
+
     var modelInfo: ASRModelInfo? { engine.modelInfo }
 
     /// Loads a recognizer and the VAD. On failure the previous model, if any, stays loaded.
@@ -32,6 +38,34 @@ actor TranscriptionService {
         engine.unload()
     }
 
+    /// Loads what automatic language detection needs next to the selected model.
+    func loadCompanion(modelURL: URL, vadURL: URL, detectorURL: URL) throws {
+        guard let loaded = LanguageDetector(modelData: try ASREngine.readModelFile(detectorURL)) else {
+            throw ASRError.modelLoadFailed(reason: detectorURL.lastPathComponent)
+        }
+        try companion.load(modelURL: modelURL, vadURL: vadURL)
+        detector = loaded
+    }
+
+    func unloadCompanion() {
+        companion.unload()
+        detector = nil
+        lastLanguage = nil
+    }
+
+    private func engine(for language: String, _ automatic: RecognitionPlan.Automatic) -> ASREngine {
+        automatic.usesCompanion(for: language) ? companion : engine
+    }
+
+    private func startLanguage(_ automatic: RecognitionPlan.Automatic) -> String {
+        lastLanguage ?? (automatic.uzbekIsSelected ? "uz" : "en")
+    }
+
+    private func cancelStreams() {
+        engine.cancelStream()
+        companion.cancelStream()
+    }
+
     /// The live pass: feeds the recorder's audio to a streaming session as it arrives and
     /// reports the text so far. Runs until the task is cancelled.
     ///
@@ -39,11 +73,20 @@ actor TranscriptionService {
     /// user speaks, and the final pass replaces it.
     func runLive(
         recorder: AudioRecorder,
-        languages: [String],
+        plan: RecognitionPlan,
         onUpdate: @escaping @Sendable (_ text: String, _ language: String?) -> Void
     ) async {
+        let automatic = detector != nil && companion.isLoaded ? plan.automatic : nil
+        var language = automatic.map(startLanguage)
+        var active = engine
         do {
-            try engine.startStream(languages: languages, beam: 1)
+            cancelStreams()
+            if let automatic, let language {
+                active = engine(for: language, automatic)
+                try active.startStream(languages: automatic.codes(for: language), beam: 1)
+            } else {
+                try active.startStream(languages: plan.languages, beam: 1)
+            }
         } catch {
             Log.asr.error("live session not started: \(error.localizedDescription, privacy: .public)")
             return
@@ -53,13 +96,15 @@ actor TranscriptionService {
         liveGeneration += 1
         let generation = liveGeneration
         defer {
-            if liveGeneration == generation { engine.cancelStream() }
+            if liveGeneration == generation { cancelStreams() }
         }
 
         // At least 80 ms per push; when recognition falls behind, a push simply takes
         // everything that has piled up since the last one.
         let minimumChunk = Int(ASREngine.sampleRate * 0.08)
         var cursor = 0
+        var checks = LanguageDetector.liveChecks[...]
+        var checkedCount = 0
         while !Task.isCancelled, liveGeneration == generation {
             let chunk = recorder.samples(from: cursor)
             guard chunk.count >= minimumChunk else {
@@ -69,8 +114,32 @@ actor TranscriptionService {
             }
             cursor += chunk.count
             do {
-                let update = try engine.feed(chunk)
+                let update = try active.feed(chunk)
                 if update.changed { onUpdate(update.text, update.language) }
+
+                // Another language than the one being recognized: start over in it, from the
+                // beginning of the recording. Looked at every quarter second at most.
+                if let automatic, let check = checks.first,
+                   cursor - checkedCount >= Int(ASREngine.sampleRate / 4),
+                   cursor >= Int(check.seconds * ASREngine.sampleRate) {
+                    checkedCount = cursor
+                    let speech = LanguageDetector.speechOnly(recorder.samples(from: 0))
+                    let needed = Int(check.seconds * ASREngine.sampleRate)
+                    if speech.count >= needed {
+                        checks = checks.dropFirst()
+                        if let guess = detector?.detect(speech.prefix(needed)), guess.probability >= check.minimum {
+                            lastLanguage = guess.language
+                            if guess.language != language {
+                                language = guess.language
+                                cancelStreams()
+                                active = engine(for: guess.language, automatic)
+                                try active.startStream(languages: automatic.codes(for: guess.language), beam: 1)
+                                cursor = 0
+                                checkedCount = 0
+                            }
+                        }
+                    }
+                }
             } catch ASRError.noActiveStream {
                 // Another call replaced the session while this one slept.
                 return
@@ -83,11 +152,31 @@ actor TranscriptionService {
     }
 
     /// The final pass: full context over the whole recording.
-    func transcribe(_ samples: [Float], languages: [String], beam: Int) throws -> ASRTranscript {
+    func transcribe(_ samples: [Float], plan: RecognitionPlan, beam: Int) throws -> ASRTranscript {
         // A live session still open on these models would only waste memory now.
         liveGeneration += 1
-        engine.cancelStream()
-        let transcript = try engine.transcribe(samples, languages: languages, beam: beam)
+        cancelStreams()
+        var chosen = engine
+        var languages = plan.languages
+        if let automatic = plan.automatic, let detector, companion.isLoaded {
+            let started = Date()
+            let speech = LanguageDetector.speechOnly(samples)
+            var guess = LanguageGuess(language: startLanguage(automatic), probability: 1)
+            if speech.count >= Int(LanguageDetector.minimumSpeech * ASREngine.sampleRate),
+               let heard = detector.detectFinal(speech.prefix(Int(LanguageDetector.window * ASREngine.sampleRate))) {
+                guess = heard
+                if heard.probability >= LanguageDetector.finalMinimum { lastLanguage = heard.language }
+            }
+            chosen = engine(for: guess.language, automatic)
+            languages = automatic.finalCodes(for: guess)
+            Log.asr.info("language: \(guess.language, privacy: .public) \(Int(guess.probability * 100), privacy: .public)% in \(Int(Date().timeIntervalSince(started) * 1000), privacy: .public) ms")
+        }
+        var transcript = try chosen.transcribe(samples, languages: languages, beam: beam)
+        if let automatic = plan.automatic, automatic.mixed, companion.isLoaded,
+           chosen === engine(for: "uz", automatic) {
+            transcript = try MixedSpeech.complete(
+                transcript, samples: samples, with: engine(for: "en", automatic), beam: beam)
+        }
         Log.asr.info("final pass: \(String(format: "%.2f", transcript.audioDuration), privacy: .public) s of audio in \(Int(transcript.processingTime * 1000), privacy: .public) ms, \(transcript.words.count, privacy: .public) words")
         return transcript
     }

@@ -45,12 +45,17 @@ final class ModelManager {
     }
 
     private(set) var status: Status = .loading
+    /// The same for what automatic language detection needs; nil when it is off, or the
+    /// selected model is not one it works with. Until it is ready, dictation goes on in the
+    /// selected model alone.
+    private(set) var automaticStatus: Status?
     /// What the loaded model reports about itself.
     private(set) var info: ASRModelInfo?
 
     @ObservationIgnored let service: TranscriptionService
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private var workTask: Task<Void, Never>?
+    @ObservationIgnored private var companionTask: Task<Void, Never>?
     /// Counts load requests, so a slow load that was overtaken does not report over a newer one.
     @ObservationIgnored private var loadGeneration = 0
 
@@ -83,6 +88,8 @@ final class ModelManager {
     }
 
     static var vadURL: URL { modelsDirectory.appendingPathComponent(ModelCatalog.vadFileName) }
+
+    static var detectorURL: URL { modelsDirectory.appendingPathComponent(ModelCatalog.detectorFileName) }
 
     static func fileURL(for model: ModelDescriptor) -> URL {
         modelsDirectory.appendingPathComponent(model.fileName)
@@ -146,6 +153,74 @@ final class ModelManager {
         settings.languagesByModel[settings.selectedModelID] = availableLanguages.filter(chosen.contains)
     }
 
+    // MARK: Automatic language
+
+    /// The model that is needed next to the selected one; nil if they do not make a pair.
+    var companionDescriptor: ModelDescriptor? {
+        RecognitionPlan.companion(of: settings.selectedModelID).flatMap(ModelCatalog.model(id:))
+    }
+
+    var plan: RecognitionPlan {
+        var plan = RecognitionPlan(languages: activeLanguages)
+        guard automaticStatus == .ready, let uzbek = ModelCatalog.model(id: "uz") else { return plan }
+        let chosen = (settings.languagesByModel[uzbek.id] ?? []).filter(uzbek.languages.contains)
+        var codes = chosen.isEmpty ? [uzbek.defaultLanguage] : chosen
+        // This way of writing keeps far more of the foreign words than plain Latin does.
+        if settings.mixedSpeech, codes == ["uz-Latn"] { codes = ["uz-Latin-Russian"] }
+        plan.automatic = .init(
+            uzbekIsSelected: settings.selectedModelID == uzbek.id,
+            uzbekLanguages: codes,
+            mixed: settings.mixedSpeech
+        )
+        return plan
+    }
+
+    func setAutomaticLanguage(_ enabled: Bool) {
+        settings.automaticLanguage = enabled
+        if isReady { loadCompanion() }
+    }
+
+    /// Loads, and downloads first if it must, what automatic detection needs. Call when the
+    /// selected model is loaded.
+    func loadCompanion() {
+        companionTask?.cancel()
+        guard settings.automaticLanguage, let model = companionDescriptor else {
+            automaticStatus = nil
+            companionTask = Task { await service.unloadCompanion() }
+            return
+        }
+        automaticStatus = .loading
+        companionTask = Task {
+            do {
+                let files = FileManager.default
+                _ = try Self.ensureModelsDirectory()
+                let needed: [(URL, String, URL)] = [
+                    (ModelCatalog.detectorDownloadURL, ModelCatalog.detectorSHA256, Self.detectorURL),
+                    (model.downloadURL, model.sha256, Self.fileURL(for: model)),
+                ]
+                for (remote, sha256, local) in needed where !files.fileExists(atPath: local.path) {
+                    automaticStatus = .downloading(0)
+                    try await ModelDownloader.fetch(remote, sha256: sha256, to: local) { fraction in
+                        Task { @MainActor in
+                            if case .downloading = self.automaticStatus { self.automaticStatus = .downloading(fraction) }
+                        }
+                    } unpacking: {}
+                }
+                try Task.checkCancellation()
+                automaticStatus = .loading
+                try await service.loadCompanion(
+                    modelURL: Self.fileURL(for: model), vadURL: Self.vadURL, detectorURL: Self.detectorURL)
+                try Task.checkCancellation()
+                automaticStatus = .ready
+            } catch {
+                // Cancelled: a newer request has taken over and reports for itself.
+                guard !Task.isCancelled else { return }
+                automaticStatus = .failed(error.localizedDescription)
+                Log.asr.error("automatic language unavailable: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
     // MARK: Loading
 
     /// Loads the selected model if it is on disk. Call at launch and after a selection change.
@@ -157,6 +232,9 @@ final class ModelManager {
     private func performLoad() async {
         loadGeneration += 1
         let generation = loadGeneration
+        // The pair changes with the selected model: until it is loaded again, no detection.
+        companionTask?.cancel()
+        automaticStatus = nil
         guard let modelURL = selectedModelURL,
               FileManager.default.fileExists(atPath: modelURL.path),
               FileManager.default.fileExists(atPath: Self.vadURL.path) else {
@@ -171,6 +249,7 @@ final class ModelManager {
             guard generation == loadGeneration else { return }
             info = loaded
             status = .ready
+            loadCompanion()
         } catch {
             guard generation == loadGeneration else { return }
             info = nil

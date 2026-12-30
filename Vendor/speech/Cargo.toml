@@ -1,0 +1,20 @@
+# tinyasr and tinylid as one static library: two Rust archives in one app would each carry
+# their own copy of the Rust runtime.
+[package]
+name = "speech"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+tinyasr = { path = "../tinyasr", features = ["c-api"] }
+tinylid = { path = "../tinylid", features = ["c-api"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"

@@ -41,12 +41,42 @@
         }
       }
     },
-    "300 belgidan uzun matn doim buferdan qöyiladi; buferdagi avvalgi narsa şu zahoti qaytariladi." : {
+    "1. “Ruxsat beriş” ni bosing: System Settings oçiladi." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Text longer than 300 characters is always pasted; what was on the clipboard is put back right after."
+            "value" : "1. Click “Allow”: System Settings opens."
+          }
+        }
+      }
+    },
+    "2. Privacy & Security › Accessibility röyxatida Gapir’ni yoqing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Turn Gapir on in Privacy & Security › Accessibility."
+          }
+        }
+      }
+    },
+    "3. Şu oynaga qayting: Gapir özi payqaydi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Come back here: Gapir notices by itself."
+          }
+        }
+      }
+    },
+    "300 belgidan uzun matn doim buferdan qöyiladi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text over 300 characters is always pasted."
           }
         }
       }
@@ -71,12 +101,52 @@
         }
       }
     },
-    "Apostrof (tutuq belgisi)" : {
+    "Alifbo" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apostrophe (tutuq belgisi)"
+            "value" : "Alphabet"
+          }
+        }
+      }
+    },
+    "Aniqlik" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accuracy"
+          }
+        }
+      }
+    },
+    "Anor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomegranate"
+          }
+        }
+      }
+    },
+    "Apostrof" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apostrophe"
+          }
+        }
+      }
+    },
+    "Aralaş nutq" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mixed speech"
           }
         }
       }
@@ -107,6 +177,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not start unpacking the archive (zlib %lld)"
+          }
+        }
+      }
+    },
+    "Avtomatik işlatiladi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used automatically"
           }
         }
       }
@@ -151,22 +231,12 @@
         }
       }
     },
-    "Bitta til eng tez işlaydi. Bir neçtasi tanlansa, har bir yozuv hammasida tekşiriladi va eng işonçlisi olinadi: tanlangan tillar soniga köra sekinroq." : {
+    "Bluetooth naushnikda Mac mikrofonidan yoziş" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One language is fastest. With several selected, every recording is checked in all of them and the most confident one wins, which is slower in proportion to how many are selected."
-          }
-        }
-      }
-    },
-    "Bosib turing, gapiring, qöyib yuboring. Nutqingiz şu kompyuterning özida matnga aylanadi." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold, speak, release. Your speech becomes text right on this Mac."
+            "value" : "Use the Mac’s microphone with Bluetooth headphones"
           }
         }
       }
@@ -221,6 +291,16 @@
         }
       }
     },
+    "Diktovka" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictation"
+          }
+        }
+      }
+    },
     "English" : {
       "localizations" : {
         "en" : {
@@ -241,12 +321,12 @@
         }
       }
     },
-    "Faqat özbekça matnga taʼsir qiladi: “maʼno”, “sanʼat” kabi sözlardagi belgi. Model ö, ğ, ş, ç harflari bilan yozadi va ular özgarişsiz qoladi." : {
+    "Faqat özbekça matn uçun." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affects Uzbek text only: the mark in words like “maʼno” and “sanʼat”. The model writes with the letters ö, ğ, ş, ç, and those are left as they are."
+            "value" : "For Uzbek text only."
           }
         }
       }
@@ -277,6 +357,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not read the file: %@ (%@)"
+          }
+        }
+      }
+    },
+    "Feruza" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turquoise"
           }
         }
       }
@@ -321,12 +411,12 @@
         }
       }
     },
-    "Gap örtasida tugmani qöyib yuborsangiz, model oxiriga “...” qöyadi. Matnni bölib-bölib aytganda bu xalaqit beradi." : {
+    "Gap örtasida tugmani qöyib yuborsangiz, model oxiriga “...” qöyadi." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you release the key mid-sentence, the model ends the text with “...”. That gets in the way when you dictate in pieces."
+            "value" : "The model adds “...” when you let go of the key mid-sentence."
           }
         }
       }
@@ -341,12 +431,12 @@
         }
       }
     },
-    "Gapir erkin dastur: GNU General Public License, 3-versiya yoki undan keyingisi (GPL-3.0-or-later) asosida tarqatiladi. Heç qanday kafolat berilmaydi." : {
+    "Gapir erkin dastur. Heç qanday kafolat berilmaydi." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gapir is free software, distributed under the GNU General Public License, version 3 or later (GPL-3.0-or-later). It comes with no warranty."
+            "value" : "Gapir is free software and comes with no warranty."
           }
         }
       }
@@ -367,6 +457,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gapir lives in the menu bar: look for the microphone."
+          }
+        }
+      }
+    },
+    "Gapir nimalardan yasalgan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Gapir is made of"
           }
         }
       }
@@ -401,32 +501,12 @@
         }
       }
     },
-    "gapiring" : {
+    "Gapiriş uçun %@ tugmasini bosib turing." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "speak"
-          }
-        }
-      }
-    },
-    "Gapiriş uçun %@ tugmasini bosib turing. Quyida sinab köring." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To dictate, hold %@. Try it below."
-          }
-        }
-      }
-    },
-    "Gapir’ga xuş kelibsiz" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Welcome to Gapir"
+            "value" : "Hold %@ to speak."
           }
         }
       }
@@ -441,22 +521,22 @@
         }
       }
     },
-    "Hammasi tayyor" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All set"
-          }
-        }
-      }
-    },
     "Hozir tekşiriş" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check now"
+          }
+        }
+      }
+    },
+    "Ilova" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
           }
         }
       }
@@ -477,36 +557,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Interface language"
-          }
-        }
-      }
-    },
-    "Işga tayyor" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready"
-          }
-        }
-      }
-    },
-    "Işlayapti" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Working"
-          }
-        }
-      }
-    },
-    "Joriy model" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Current model"
           }
         }
       }
@@ -561,22 +611,12 @@
         }
       }
     },
-    "Kuniga bir marta GitHub’dan yangi versiya bor-yöqligi söraladi; boşqa heç narsa yuborilmaydi. Yangi versiya özi yuklab olinadi, lekin örnatişdan oldin sizdan söraladi." : {
+    "Kuniga bir marta GitHub’dan söraladi. Örnatişdan oldin sizdan söraladi." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Once a day Gapir asks GitHub whether there is a newer version; nothing else is sent. A new version is downloaded by itself, but Gapir asks before installing it."
-          }
-        }
-      }
-    },
-    "Litsenziya matni" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "License text"
+            "value" : "Asks GitHub once a day. Nothing is installed without asking you."
           }
         }
       }
@@ -587,26 +627,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local file"
-          }
-        }
-      }
-    },
-    "Masalan: “Salom, bugun havo juda yaxşi.”" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For example: “Salom, bugun havo juda yaxşi.”"
-          }
-        }
-      }
-    },
-    "matn" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "text"
           }
         }
       }
@@ -707,16 +727,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No microphone access. System Settings › Privacy & Security › Microphone"
-          }
-        }
-      }
-    },
-    "Model" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Model"
           }
         }
       }
@@ -831,22 +841,22 @@
         }
       }
     },
+    "Modellar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Models"
+          }
+        }
+      }
+    },
     "Modellar asosan şu ovozlar töplamida öqitilgan. CC BY 3.0." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The models were trained mostly on this speech corpus. CC BY 3.0."
-          }
-        }
-      }
-    },
-    "Modellar tinyasr loyihasidan olinadi va şu kompyuterda saqlanadi. Internet faqat yuklab oliş paytida kerak." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Models come from the tinyasr project and are stored on this Mac. The internet is only needed for the download."
           }
         }
       }
@@ -867,6 +877,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not load the model: %@"
+          }
+        }
+      }
+    },
+    "Naushnik mikrofoni yoqilsa, musiqa sifati qönğiroq darajasiga tuşadi. Mac qopqoği yopiq bölsa, buni öçiring." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turning on the headphones’ microphone drops music to call quality. Switch this off if the Mac’s lid is closed."
           }
         }
       }
@@ -931,12 +951,12 @@
         }
       }
     },
-    "Nutqni taniş kutubxonasi va modellari. Muallif: dkaraush. GPL-3.0-or-later. Kutubxona versiyasi: %lld." : {
+    "Nutqni taniş kutubxonasi va modellari. Muallif: dkaraush." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speech recognition library and models, by dkaraush. GPL-3.0-or-later. Library version: %lld."
+            "value" : "Speech recognition library and models, by dkaraush."
           }
         }
       }
@@ -981,16 +1001,6 @@
         }
       }
     },
-    "Oçilmoqda…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unpacking…"
-          }
-        }
-      }
-    },
     "Parol maydoni faol: bu yerga matn terib bölmaydi" : {
       "localizations" : {
         "en" : {
@@ -1007,16 +1017,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bottom, above the Dock"
-          }
-        }
-      }
-    },
-    "Privacy & Security › Accessibility röyxatida Gapir’ni yoqing." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn on Gapir in the Privacy & Security › Accessibility list."
           }
         }
       }
@@ -1071,12 +1071,12 @@
         }
       }
     },
-    "Ruxsat berilişi bilan Gapir uni darhol payqaydi, qayta işga tuşiriş şart emas. Input Monitoring odatda kerak bölmaydi: Accessibility yetarli." : {
+    "Ruxsat berilişi bilan Gapir uni darhol payqaydi, qayta işga tuşiriş şart emas." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gapir notices a permission as soon as it is granted; no restart is needed. Input Monitoring is usually not required: Accessibility is enough."
+            "value" : "Gapir notices a new permission at once; no restart needed."
           }
         }
       }
@@ -1091,12 +1091,12 @@
         }
       }
     },
-    "Ruxsat kutilmoqda" : {
+    "Ruxsat kerak" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for permission"
+            "value" : "Permission needed"
           }
         }
       }
@@ -1121,12 +1121,42 @@
         }
       }
     },
+    "Salom, bugun havo yaxşi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salom, bugun havo yaxshi"
+          }
+        }
+      }
+    },
     "Server xato qaytardi (%lld)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The server returned an error (%lld)"
+          }
+        }
+      }
+    },
+    "Sinab köring" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try it"
+          }
+        }
+      }
+    },
+    "Sinab köriş" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try it"
           }
         }
       }
@@ -1201,6 +1231,46 @@
         }
       }
     },
+    "Taniş tili va yozuvi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognized language and script"
+          }
+        }
+      }
+    },
+    "Tanişuv" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome"
+          }
+        }
+      }
+    },
+    "Tanlangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected"
+          }
+        }
+      }
+    },
+    "Tanlaş" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select"
+          }
+        }
+      }
+    },
     "Tayyor" : {
       "localizations" : {
         "en" : {
@@ -1241,16 +1311,6 @@
         }
       }
     },
-    "Tezkor tugma" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hotkey"
-          }
-        }
-      }
-    },
     "Tezkor tugma işlamayapti: Input Monitoring ruxsati kerak" : {
       "localizations" : {
         "en" : {
@@ -1271,22 +1331,32 @@
         }
       }
     },
-    "Til" : {
+    "Tillar" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Language"
+            "value" : "Languages"
           }
         }
       }
     },
-    "Til Gapir qayta işga tuşganda özgaradi." : {
+    "Tilni avtomatik aniqlaş" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The language changes when Gapir restarts."
+            "value" : "Detect the language automatically"
+          }
+        }
+      }
+    },
+    "Tilni ovozdan aniqlaş. Muallif: dkaraush." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tells the language from the voice, by dkaraush."
           }
         }
       }
@@ -1311,26 +1381,6 @@
         }
       }
     },
-    "tinyasr kutilmagan javob qaytardi: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tinyasr returned an unexpected response: %@"
-          }
-        }
-      }
-    },
-    "tinyasr modeli: .tzf yoki .tzf.gz fayl" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A tinyasr model: a .tzf or .tzf.gz file"
-          }
-        }
-      }
-    },
     "Tizim tili" : {
       "localizations" : {
         "en" : {
@@ -1347,6 +1397,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Launch at login"
+          }
+        }
+      }
+    },
+    "Toğ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mountain"
           }
         }
       }
@@ -1381,12 +1441,12 @@
         }
       }
     },
-    "Umumiy" : {
+    "Tun" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "General"
+            "value" : "Night"
           }
         }
       }
@@ -1401,12 +1461,12 @@
         }
       }
     },
-    "Yakuniy matn uçun bir neçta variant soliştiriladi: aniqroq, lekin biroz sekinroq. Öçirilsa eng tez (greedy) usul işlatiladi." : {
+    "Yakuniy matn uçun bir neçta variant soliştiriladi: aniqroq, lekin biroz sekinroq." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compares several candidates for the final text: more accurate, slightly slower. When off, the fastest (greedy) decoding is used."
+            "value" : "Compares several candidates for the final text: more accurate, a little slower."
           }
         }
       }
@@ -1491,6 +1551,16 @@
         }
       }
     },
+    "Yozmang, gapiring" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t type, speak"
+          }
+        }
+      }
+    },
     "Yozuv faqat tugma bosib turilganda boşlanadi va heç qayerga yuborilmaydi." : {
       "localizations" : {
         "en" : {
@@ -1511,16 +1581,6 @@
         }
       }
     },
-    "Yuklab olinmoqda…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloading…"
-          }
-        }
-      }
-    },
     "Yuklab olinmoqda… %lld%%" : {
       "localizations" : {
         "en" : {
@@ -1537,16 +1597,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Download"
-          }
-        }
-      }
-    },
-    "Yuklab oliş (%@)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download (%@)"
           }
         }
       }
@@ -1581,12 +1631,32 @@
         }
       }
     },
-    "çap Option" : {
+    "Zaʼfaron" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "left Option"
+            "value" : "Saffron"
+          }
+        }
+      }
+    },
+    "tinyasr kutilmagan javob qaytardi: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tinyasr returned an unexpected response: %@"
+          }
+        }
+      }
+    },
+    "tinyasr modeli: .tzf yoki .tzf.gz fayl" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tinyasr model: a .tzf or .tzf.gz file"
           }
         }
       }
@@ -1611,32 +1681,12 @@
         }
       }
     },
-    "öng Command" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "right Command"
-          }
-        }
-      }
-    },
     "Öng Command (⌘)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Right Command (⌘)"
-          }
-        }
-      }
-    },
-    "öng Option" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "right Option"
           }
         }
       }
@@ -1701,6 +1751,26 @@
         }
       }
     },
+    "Özbekça gap içidagi inglizça va rusça sözlarni ham yozadi. Rusça sözlar kirillda çiqadi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps English and Russian words said inside Uzbek. Russian words come out in Cyrillic."
+          }
+        }
+      }
+    },
+    "Özbekça, inglizça yoki rusça gapiring: Gapir tilni ovozdan aniqlaydi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speak Uzbek, English or Russian: Gapir tells which from your voice."
+          }
+        }
+      }
+    },
     "Özgarişsiz qoldiriş" : {
       "localizations" : {
         "en" : {
@@ -1711,22 +1781,32 @@
         }
       }
     },
-    "Şart emas" : {
+    "çap Option" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not required"
+            "value" : "left Option"
           }
         }
       }
     },
-    "Şu oynaga qayting: Gapir özi payqaydi." : {
+    "öng Command" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come back to this window: Gapir notices by itself."
+            "value" : "right Command"
+          }
+        }
+      }
+    },
+    "öng Option" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "right Option"
           }
         }
       }
@@ -1741,12 +1821,12 @@
         }
       }
     },
-    "“Ruxsat beriş” ni bosing: System Settings oçiladi." : {
+    "“maʼno”, “sanʼat” kabi sözlardagi belgi." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Click “Grant”: System Settings opens."
+            "value" : "The mark in words like “maʼno” and “sanʼat”."
           }
         }
       }

@@ -49,18 +49,23 @@ final class AudioRecorder: @unchecked Sendable {
     private let onLimitReached: @Sendable () -> Void
 
     private let queue = DispatchQueue(label: "uz.gapir.audio", qos: .userInteractive)
+    private let captureQueue = DispatchQueue(label: "uz.gapir.audio.capture", qos: .userInteractive)
 
     // Guarded by `lock`.
     private let lock = NSLock()
     private var buffer: [Float] = []
     private var generation = 0
     private var limitReached = false
+    private var avoidsBluetooth = true
 
     // Confined to `queue`.
     private var engine: AVAudioEngine?
     private var isRunning = false
     private var engineIsStale = false
     private var configurationObserver: NSObjectProtocol?
+    /// A recording made straight from one device, without the engine (see `InputDevice`).
+    private var direct: (device: AudioObjectID, proc: AudioDeviceIOProcID)?
+    private var listensForDefaultInput = false
 
     private static var leadingSamples: Int { Int(leadingSilence * sampleRate) }
     private static var maximumSamples: Int { Int(maximumDuration * sampleRate) + leadingSamples }
@@ -78,11 +83,21 @@ final class AudioRecorder: @unchecked Sendable {
 
     // MARK: Control
 
+    /// Record from the Mac's own microphone when the default input is a Bluetooth one.
+    var avoidsBluetoothMicrophone: Bool {
+        get { lock.withLock { avoidsBluetooth } }
+        set { lock.withLock { avoidsBluetooth = newValue } }
+    }
+
     /// Creates the audio engine ahead of time so the first recording starts faster.
     /// Does nothing without microphone permission (touching the input would prompt).
     func prewarm() {
         queue.async { [self] in
-            guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized, engine == nil else { return }
+            guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else { return }
+            listenForDefaultInput()
+            // An engine that is only prepared already holds its device, and Bluetooth
+            // headphones must not be held between recordings.
+            guard engine == nil, !isRunning, InputDevice.systemDefault?.isBluetooth == false else { return }
             let engine = makeEngine()
             _ = engine.inputNode.outputFormat(forBus: 0)
             engine.prepare()
@@ -137,6 +152,55 @@ final class AudioRecorder: @unchecked Sendable {
 
     // MARK: Engine (on `queue`)
 
+    /// Lets go of a waiting engine when another input becomes the default: it would follow, and
+    /// take hold of headphones that were just connected.
+    private func listenForDefaultInput() {
+        guard !listensForDefaultInput else { return }
+        var address = InputDevice.globalAddress(kAudioHardwarePropertyDefaultInputDevice)
+        listensForDefaultInput = AudioObjectAddPropertyListenerBlock(InputDevice.system, &address, queue) { [weak self] _, _ in
+            guard let self, !isRunning else { return }
+            engine = nil
+            prewarm()
+        } == noErr
+    }
+
+    private func startDirect(_ device: InputDevice, generation: Int) throws {
+        guard var description = device.streamDescription, description.mSampleRate > 0,
+              let format = AVAudioFormat(streamDescription: &description),
+              let targetFormat = AVAudioFormat(
+                  commonFormat: .pcmFormatFloat32, sampleRate: Self.sampleRate, channels: 1, interleaved: false
+              ), let converter = AVAudioConverter(from: format, to: targetFormat) else {
+            throw AudioRecorderError.converterUnavailable
+        }
+        if format.channelCount > 2 { converter.channelMap = [0] }
+        let context = CaptureContext(
+            converter: converter, targetFormat: targetFormat,
+            ratio: Self.sampleRate / format.sampleRate, generation: generation
+        )
+        var proc: AudioDeviceIOProcID?
+        let created = AudioDeviceCreateIOProcIDWithBlock(&proc, device.id, captureQueue) { [weak self] _, input, _, _, _ in
+            guard let buffer = AVAudioPCMBuffer(pcmFormat: format, bufferListNoCopy: input) else { return }
+            self?.process(buffer, context: context)
+        }
+        guard created == noErr, let proc else {
+            throw AudioRecorderError.engineStartFailed("Core Audio \(created)")
+        }
+        let started = AudioDeviceStart(device.id, proc)
+        guard started == noErr else {
+            AudioDeviceDestroyIOProcID(device.id, proc)
+            throw AudioRecorderError.engineStartFailed("Core Audio \(started)")
+        }
+        direct = (device.id, proc)
+        Log.audio.info("recording from the built-in microphone: the default input is Bluetooth")
+    }
+
+    private func stopDirect() {
+        guard let direct else { return }
+        AudioDeviceStop(direct.device, direct.proc)
+        AudioDeviceDestroyIOProcID(direct.device, direct.proc)
+        self.direct = nil
+    }
+
     private func makeEngine() -> AVAudioEngine {
         let engine = AVAudioEngine()
         if let configurationObserver {
@@ -168,6 +232,14 @@ final class AudioRecorder: @unchecked Sendable {
         buffer.append(contentsOf: repeatElement(0, count: Self.leadingSamples))
         lock.unlock()
         meter.reset()
+
+        if avoidsBluetoothMicrophone,
+           let device = InputDevice.replacement(for: InputDevice.systemDefault, among: InputDevice.all) {
+            engine = nil
+            try startDirect(device, generation: current)
+            isRunning = true
+            return
+        }
 
         do {
             try startEngine(generation: current)
@@ -223,10 +295,11 @@ final class AudioRecorder: @unchecked Sendable {
         lock.lock()
         generation += 1 // late tap blocks of this recording are dropped
         lock.unlock()
+        stopDirect()
         if let engine {
             engine.inputNode.removeTap(onBus: 0)
             engine.stop()
-            if engineIsStale {
+            if engineIsStale || InputDevice.systemDefault?.isBluetooth == true {
                 self.engine = nil
             } else {
                 engine.prepare() // stay warm for the next recording

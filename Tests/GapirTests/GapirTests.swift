@@ -147,6 +147,19 @@ struct TextPostProcessorTests {
         #expect(processor.process(text, language: "uz-Latn") == text)
     }
 
+    @Test("old Latin: letters, capitals, apostrophes, Uzbek only")
+    func oldLatin() {
+        let old = TextPostProcessor(oldLatin: true)
+        #expect(old.process("Bugun yaxşi kun, özbekça gapiryapman.", language: "uz-Latn")
+            == "Bugun yaxshi kun, o'zbekcha gapiryapman.")
+        #expect(old.process("Şahar, ŞAHAR, BOŞ, Çoy, Ş. Özbek, Ğalaba, toğ", language: "uz-Latin-Russian")
+            == "Shahar, SHAHAR, BOSH, Choy, Sh. O'zbek, G'alaba, tog'")
+        #expect(old.process("Größe, ça va, şehir", language: "tr") == "Größe, ça va, şehir")
+        #expect(old.process("Привет, ўзбек", language: "uz-Cyrl") == "Привет, ўзбек")
+        #expect(TextPostProcessor(apostropheStyle: .modifierLetter, oldLatin: true)
+            .process("Maʼno ‘böş’ joy", language: "uz-Latn") == "Maʻno ‘boʻsh’ joy")
+    }
+
     @Test("whitespace is trimmed and empty stays empty")
     func trims() {
         let processor = TextPostProcessor()

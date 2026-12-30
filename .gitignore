@@ -25,3 +25,7 @@ Config/Local.xcconfig
 # Swift Package Manager
 .build/
 .swiftpm/
+
+# Rust build output of our own crates
+Vendor/speech/target/
+Vendor/tinylid/target/

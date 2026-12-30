@@ -43,6 +43,11 @@ enum ModelCatalog {
     static let vadDownloadSize: Int64 = 1_936_861
     static let vadSHA256 = "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13"
 
+    /// tinylid, which tells the language of speech: for automatic language detection.
+    static let detectorFileName = "tinylid.bin"
+    static let detectorDownloadURL = baseURL.appendingPathComponent("\(detectorFileName).gz")
+    static let detectorSHA256 = "bdbe2aa4284e50a3e925e9d691288dfc1a5e30ae17a4239683029a191ba773c5"
+
     static let models: [ModelDescriptor] = [
         ModelDescriptor(
             id: "uz", languages: ["uz-Latn", "uz-Latin-Russian", "uz-Cyrl"],

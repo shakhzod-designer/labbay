@@ -99,6 +99,11 @@ final class AppSettings {
         static let addTrailingSpace = "addTrailingSpace"
         static let apostropheStyle = "apostropheStyle"
         static let stripTrailingEllipsis = "stripTrailingEllipsis"
+        static let oldLatin = "oldLatin"
+        static let theme = "theme"
+        static let mixedSpeech = "mixedSpeech"
+        static let avoidsBluetoothMicrophone = "avoidsBluetoothMicrophone"
+        static let automaticLanguage = "automaticLanguage"
         static let capsulePosition = "capsulePosition"
         static let beamSearch = "beamSearch"
         static let selectedModelID = "selectedModelID"
@@ -128,6 +133,25 @@ final class AppSettings {
     }
     var stripTrailingEllipsis: Bool {
         didSet { defaults.set(stripTrailingEllipsis, forKey: Key.stripTrailingEllipsis) }
+    }
+    /// Write Uzbek in the old Latin alphabet (o', g', sh, ch).
+    var oldLatin: Bool {
+        didSet { defaults.set(oldLatin, forKey: Key.oldLatin) }
+    }
+    /// With Bluetooth headphones, record from the Mac's own microphone.
+    var avoidsBluetoothMicrophone: Bool {
+        didSet { defaults.set(avoidsBluetoothMicrophone, forKey: Key.avoidsBluetoothMicrophone) }
+    }
+    /// Keep English and Russian words said in the middle of Uzbek.
+    var mixedSpeech: Bool {
+        didSet { defaults.set(mixedSpeech, forKey: Key.mixedSpeech) }
+    }
+    var theme: AppTheme {
+        didSet { defaults.set(theme.rawValue, forKey: Key.theme) }
+    }
+    /// Detect the language (Uzbek, English or Russian) of each recording.
+    var automaticLanguage: Bool {
+        didSet { defaults.set(automaticLanguage, forKey: Key.automaticLanguage) }
     }
     var capsulePosition: CapsulePosition {
         didSet { defaults.set(capsulePosition.rawValue, forKey: Key.capsulePosition) }
@@ -167,6 +191,10 @@ final class AppSettings {
             Key.checksForUpdates: true,
             Key.addTrailingSpace: true,
             Key.stripTrailingEllipsis: true,
+            Key.oldLatin: true,
+            Key.mixedSpeech: true,
+            Key.avoidsBluetoothMicrophone: true,
+            Key.automaticLanguage: true,
             Key.beamSearch: true,
         ])
         hotkey = defaults.string(forKey: Key.hotkey).flatMap(HotkeyChoice.init) ?? .rightOption
@@ -174,6 +202,11 @@ final class AppSettings {
         addTrailingSpace = defaults.bool(forKey: Key.addTrailingSpace)
         apostropheStyle = defaults.string(forKey: Key.apostropheStyle).flatMap(ApostropheStyle.init) ?? .keep
         stripTrailingEllipsis = defaults.bool(forKey: Key.stripTrailingEllipsis)
+        oldLatin = defaults.bool(forKey: Key.oldLatin)
+        avoidsBluetoothMicrophone = defaults.bool(forKey: Key.avoidsBluetoothMicrophone)
+        mixedSpeech = defaults.bool(forKey: Key.mixedSpeech)
+        theme = defaults.string(forKey: Key.theme).flatMap(AppTheme.init) ?? .turquoise
+        automaticLanguage = defaults.bool(forKey: Key.automaticLanguage)
         capsulePosition = defaults.string(forKey: Key.capsulePosition).flatMap(CapsulePosition.init) ?? .bottom
         beamSearch = defaults.bool(forKey: Key.beamSearch)
         selectedModelID = defaults.string(forKey: Key.selectedModelID) ?? ModelCatalog.defaultModelID
@@ -185,7 +218,7 @@ final class AppSettings {
     }
 
     var textOptions: TextPostProcessor {
-        TextPostProcessor(apostropheStyle: apostropheStyle, stripTrailingEllipsis: stripTrailingEllipsis)
+        TextPostProcessor(apostropheStyle: apostropheStyle, stripTrailingEllipsis: stripTrailingEllipsis, oldLatin: oldLatin)
     }
 }
 

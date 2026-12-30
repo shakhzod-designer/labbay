@@ -229,7 +229,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     @objc private func openAbout() {
-        environment.windows.showAbout()
+        environment.windows.showSettings(.app)
     }
 
     @objc private func openUpdate() {

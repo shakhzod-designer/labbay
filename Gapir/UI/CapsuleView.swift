@@ -36,7 +36,7 @@ struct CapsuleRootView: View {
             removal: .modifier(
                 active: PresenceModifier(scale: 0.8, opacity: 0, offset: 0),
                 identity: PresenceModifier(scale: 1, opacity: 1, offset: 0)
-            ).animation(.easeIn(duration: 0.2))
+            ).animation(.easeOut(duration: 0.15))
         )
     }
 }
@@ -63,6 +63,7 @@ struct CapsuleView: View {
     private static let height: CGFloat = 44
 
     private var stage: CapsuleModel.Stage { model.stage }
+    private var theme: AppTheme { AppEnvironment.shared.settings.theme }
 
     private var showsWaveform: Bool { stage == .listening || stage == .processing }
 
@@ -85,6 +86,7 @@ struct CapsuleView: View {
             if showsWaveform {
                 HStack(spacing: 0) {
                     WaveformView(meter: model.meter, renderer: model.waveform)
+                        .foregroundStyle(theme.capsuleAccent)
                     // Always there while listening, zero wide until the first word: the line
                     // then grows out of the waveform in one motion instead of popping in.
                     TranscriptTicker(strip: model.transcript, contentWidth: model.transcriptWidth)
@@ -102,12 +104,13 @@ struct CapsuleView: View {
             }
         }
         .foregroundStyle(.primary)
+        .environment(\.colorScheme, .dark)
         .padding(.horizontal, isIconOnly ? 0 : 16)
         .frame(minWidth: Self.height)
         .frame(height: Self.height)
         // While the capsule is still widening, nothing may be drawn outside its shape.
         .clipShape(Capsule(style: .continuous))
-        .modifier(CapsuleSurface(tint: tint))
+        .modifier(CapsuleSurface(color: theme.capsule))
         .modifier(ShakeEffect(travel: reduceMotion ? 0 : 9, progress: CGFloat(model.shakes)))
         .animation(reduceMotion ? .easeInOut(duration: 0.18) : capsuleSpring, value: stage)
         .accessibilityElement(children: .ignore)
@@ -118,12 +121,11 @@ struct CapsuleView: View {
     private var indicator: some View {
         switch stage {
         case .listening:
-            RecordingDot()
-                .transition(collapse)
+            EmptyView()
         case .processing:
             EmptyView()
         case .done:
-            CheckmarkView()
+            CheckmarkView(color: theme.capsuleAccent)
                 .frame(width: 18, height: 18)
                 .transition(collapse)
         case .cancelled:
@@ -146,15 +148,7 @@ struct CapsuleView: View {
 
     /// Parts come and go by scaling with a fade, so the capsule seems to breathe around them.
     private var collapse: AnyTransition {
-        reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity)
-    }
-
-    private var tint: Color? {
-        switch stage {
-        case .done: .green.opacity(0.22)
-        case .error: .orange.opacity(0.16)
-        case .listening, .processing, .noSpeech, .cancelled: nil
-        }
+        reduceMotion ? .opacity : .scale(scale: 0.9).combined(with: .opacity)
     }
 
     private var accessibilityText: String {
@@ -171,36 +165,17 @@ struct CapsuleView: View {
 
 // MARK: - Surface
 
-/// The capsule's material: Liquid Glass where the system has it, a blur behind the window
-/// before that.
-private struct CapsuleSurface: ViewModifier {
-    var tint: Color?
+/// Solid, in the theme's dark tone: the words on it must be readable over any window.
+struct CapsuleSurface: ViewModifier {
+    let color: Color
 
     func body(content: Content) -> some View {
-        if #available(macOS 26.0, *), !LegacySurface.isForced {
-            content
-                .glassEffect(tint.map { Glass.regular.tint($0) } ?? .regular, in: .capsule)
-        } else {
-            content
-                .background {
-                    ZStack {
-                        VisualEffectBlur(material: .hudWindow)
-                        if let tint { tint }
-                    }
-                    .clipShape(Capsule(style: .continuous))
-                }
-                .overlay {
-                    Capsule(style: .continuous)
-                        .strokeBorder(.white.opacity(0.16), lineWidth: 0.5)
-                }
-                .shadow(color: .black.opacity(0.28), radius: 16, y: 8)
-        }
+        let shape = Capsule(style: .continuous)
+        content
+            .background(color, in: shape)
+            .overlay { shape.strokeBorder(.white.opacity(0.12), lineWidth: 1) }
+            .shadow(color: .black.opacity(0.25), radius: 12, y: 5)
     }
-}
-
-/// Lets the pre-macOS 26 look be checked on a newer system: launch with `--legacy-surface`.
-enum LegacySurface {
-    static let isForced = CommandLine.arguments.contains("--legacy-surface")
 }
 
 /// `NSVisualEffectView` for SwiftUI: blurs what is behind the window.
@@ -223,41 +198,17 @@ struct VisualEffectBlur: NSViewRepresentable {
 
 // MARK: - Parts
 
-/// The red recording light: a steady dot with a ring that expands and fades.
-private struct RecordingDot: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        ZStack {
-            if !reduceMotion {
-                PhaseAnimator([0.0, 1.0]) { phase in
-                    Circle()
-                        .stroke(Color.red.opacity(0.7), lineWidth: 1.5)
-                        .scaleEffect(1 + 1.5 * phase)
-                        .opacity(1 - phase)
-                } animation: { phase in
-                    // Expand slowly, snap back unseen (the ring is transparent by then).
-                    phase == 1 ? .easeOut(duration: 1.1) : .linear(duration: 0.01)
-                }
-            }
-            Circle()
-                .fill(Color.red)
-        }
-        .frame(width: 8, height: 8)
-        .padding(.horizontal, 3)
-    }
-}
-
 /// A check mark that draws itself.
 private struct CheckmarkView: View {
+    let color: Color
     @State private var drawn: CGFloat = 0
-    @State private var scale: CGFloat = 0.6
+    @State private var scale: CGFloat = 0.9
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         CheckmarkShape()
             .trim(from: 0, to: drawn)
-            .stroke(Color.green, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
+            .stroke(color, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
             .scaleEffect(scale)
             .onAppear {
                 if reduceMotion {

@@ -49,7 +49,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
 
         menuBar = MenuBarController(environment: environment)
-        environment.windows.installSettingsBridge()
 
         var listensForHotkey = true
         #if DEBUG
@@ -85,10 +84,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
         if showsOnboarding {
             environment.windows.showOnboarding()
+        } else if environment.settings.onboardingCompleted, !environment.permissions.requiredGranted {
+            // Set up once, but macOS has dropped the grants (another build was installed).
+            environment.windows.showSettings(.permissions)
         }
         #if DEBUG
-        if DebugOptions.showSettings || DebugOptions.settingsTab != nil { environment.windows.showSettings() }
-        if DebugOptions.showAbout { environment.windows.showAbout() }
+        if let folder = DebugOptions.snapshots {
+            WindowSnapshots.run(into: URL(fileURLWithPath: folder))
+            return
+        }
+        if DebugOptions.showSettings || DebugOptions.settingsTab != nil {
+            environment.windows.showSettings(DebugOptions.settingsTab.flatMap(SettingsNavigation.Page.init))
+        }
         if DebugOptions.onboardingStep != nil { environment.windows.showOnboarding() }
         #endif
     }
@@ -121,89 +128,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @MainActor
 final class WindowCoordinator {
     private var onboardingWindow: NSWindow?
-    private var aboutWindow: NSWindow?
+    private var settingsWindow: NSWindow?
     private var updateWindow: NSWindow?
-    private var fallbackSettingsWindow: NSWindow?
-    private var bridgeHost: NSView?
-    /// SwiftUI's own action for opening the `Settings` scene, captured from a hosted view.
-    fileprivate var openSettingsAction: (() -> Void)?
+    let navigation = SettingsNavigation()
+
+    /// A window without a visible title bar: its content reaches the top edge.
+    static func framedWindow(_ content: some View, size: CGSize? = nil, title: String) -> NSWindow {
+        let controller = NSHostingController(rootView: content.appEnvironment(.shared))
+        // The views leave room for the window's buttons themselves.
+        controller.safeAreaRegions = []
+        let window = NSWindow(contentViewController: controller)
+        window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.title = title
+        window.isMovableByWindowBackground = true
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        if let size { window.setContentSize(size) }
+        window.center()
+        return window
+    }
 
     // MARK: Settings
 
-    /// SwiftUI only hands out its "open Settings" action through the environment of a view.
-    /// A menu bar app has no window to take it from, so a hidden view is hosted just for that.
-    func installSettingsBridge() {
-        guard bridgeHost == nil else { return }
-        let host = NSHostingView(rootView: SettingsBridge(coordinator: self))
-        host.frame = NSRect(x: 0, y: 0, width: 1, height: 1)
-        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: true)
-        window.isReleasedWhenClosed = false
-        window.contentView = host
-        host.layoutSubtreeIfNeeded()
-        bridgeHost = host
-        bridgeWindow = window
-    }
-
-    private var bridgeWindow: NSWindow?
-
-    func showSettings() {
-        activate()
-        let before = Set(NSApp.windows.map(ObjectIdentifier.init))
-        openSettingsAction?()
-
-        // Make sure it worked; if SwiftUI did not open its window, show our own.
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(250))
-            // Only windows that can take the keyboard: AppKit's own helper windows (status
-            // bar, menus, glass effects) are in this list as well, and must never be picked.
-            let candidates = NSApp.windows.filter { window in
-                window.isVisible && window.canBecomeKey
-                    && window !== self.onboardingWindow && window !== self.aboutWindow
-                    && window !== self.updateWindow
-                    && !(window is CapsulePanel) && window !== self.bridgeWindow
-            }
-            let settingsWindow = candidates.first { $0.identifier?.rawValue.contains("Settings") == true }
-                ?? candidates.first { !before.contains(ObjectIdentifier($0)) }
-            if let settingsWindow {
-                self.bringForward(settingsWindow)
-            } else {
-                self.showFallbackSettings()
-            }
-        }
-    }
-
-    private func showFallbackSettings() {
-        if fallbackSettingsWindow == nil {
-            let controller = NSHostingController(rootView: SettingsView().appEnvironment(.shared))
-            let window = NSWindow(contentViewController: controller)
-            window.title = String(localized: "Sozlamalar")
-            window.styleMask = [.titled, .closable, .miniaturizable]
-            window.isReleasedWhenClosed = false
-            window.isRestorable = false
-            window.center()
-            fallbackSettingsWindow = window
-        }
-        if let fallbackSettingsWindow { bringForward(fallbackSettingsWindow) }
+    func showSettings(_ page: SettingsNavigation.Page? = nil) {
+        if let page { navigation.page = page }
+        let window = settingsWindow ?? Self.framedWindow(
+            SettingsView(navigation: navigation), size: SettingsView.size, title: String(localized: "Sozlamalar"))
+        settingsWindow = window
+        bringForward(window)
     }
 
     // MARK: Onboarding
 
     func showOnboarding() {
         if onboardingWindow == nil {
-            let controller = NSHostingController(
-                rootView: OnboardingView { [weak self] in self?.closeOnboarding() }
-                    .appEnvironment(.shared)
-            )
-            let window = NSWindow(contentViewController: controller)
-            window.styleMask = [.titled, .closable, .fullSizeContentView]
-            window.titlebarAppearsTransparent = true
-            window.titleVisibility = .hidden
-            window.title = "Gapir"
-            window.isMovableByWindowBackground = true
-            window.isReleasedWhenClosed = false
-            window.isRestorable = false
-            window.setContentSize(NSSize(width: 560, height: 640))
-            window.center()
+            let window = Self.framedWindow(
+                OnboardingView { [weak self] in self?.closeOnboarding() }, size: OnboardingView.size, title: "Gapir")
             onboardingWindow = window
         }
         if let onboardingWindow { bringForward(onboardingWindow) }
@@ -214,25 +176,6 @@ final class WindowCoordinator {
         onboardingWindow = nil
     }
 
-    // MARK: About
-
-    func showAbout() {
-        if aboutWindow == nil {
-            let controller = NSHostingController(rootView: AboutView())
-            let window = NSWindow(contentViewController: controller)
-            window.styleMask = [.titled, .closable, .fullSizeContentView]
-            window.titlebarAppearsTransparent = true
-            window.titleVisibility = .hidden
-            window.title = String(localized: "Gapir haqida")
-            window.isMovableByWindowBackground = true
-            window.isReleasedWhenClosed = false
-            window.isRestorable = false
-            window.center()
-            aboutWindow = window
-        }
-        if let aboutWindow { bringForward(aboutWindow) }
-    }
-
     // MARK: Update
 
     /// The window that asks about a downloaded update.
@@ -241,21 +184,10 @@ final class WindowCoordinator {
     /// only put in front: whatever the user is typing into keeps the keyboard.
     func showUpdate(byUser: Bool) {
         if updateWindow == nil {
-            let controller = NSHostingController(
-                rootView: UpdateView { [weak self] in self?.closeUpdate() }
-                    .appEnvironment(.shared)
-            )
-            let window = NSWindow(contentViewController: controller)
-            window.styleMask = [.titled, .closable, .fullSizeContentView]
-            window.titlebarAppearsTransparent = true
-            window.titleVisibility = .hidden
-            window.title = String(localized: "Gapir yangilanişi")
-            window.isMovableByWindowBackground = true
-            window.isReleasedWhenClosed = false
-            window.isRestorable = false
+            let window = Self.framedWindow(
+                UpdateView { [weak self] in self?.closeUpdate() }, title: String(localized: "Gapir yangilanişi"))
             // Stays visible until it is answered, like a dialog.
             window.level = .floating
-            window.center()
             updateWindow = window
         }
         guard let updateWindow else { return }
@@ -298,19 +230,6 @@ final class WindowCoordinator {
     }
 }
 
-/// An invisible view whose only job is to pick SwiftUI's settings action out of the environment.
-private struct SettingsBridge: View {
-    let coordinator: WindowCoordinator
-    @Environment(\.openSettings) private var openSettings
-
-    var body: some View {
-        Color.clear
-            .frame(width: 1, height: 1)
-            .onAppear { coordinator.openSettingsAction = { openSettings() } }
-            .task { coordinator.openSettingsAction = { openSettings() } }
-    }
-}
-
 #if DEBUG
 /// Launch arguments for checking the app by hand.
 enum DebugOptions {
@@ -318,12 +237,13 @@ enum DebugOptions {
     static let demoCapsule = CommandLine.arguments.contains("--demo-capsule")
     /// `--no-onboarding`: do not open onboarding at launch even if it was never finished.
     static let noOnboarding = CommandLine.arguments.contains("--no-onboarding")
-    /// `--show-settings`, `--show-about`: open that window at launch.
+    /// `--snapshots <folder>`: draw every window to PNG files, light and dark, and quit.
+    static let snapshots = string(after: "--snapshots")
+    /// `--show-settings`: open that window at launch.
     static let showSettings = CommandLine.arguments.contains("--show-settings")
-    static let showAbout = CommandLine.arguments.contains("--show-about")
     /// `--onboarding-step <0...5>`: open onboarding on that page.
     static let onboardingStep = integer(after: "--onboarding-step")
-    /// `--settings-tab <0...3>`: with `--show-settings`, the tab to open.
+    /// `--settings-tab <0...4>`: with `--show-settings`, the tab to open.
     static let settingsTab = integer(after: "--settings-tab")
     /// `--check-update`: ask GitHub for the latest release once, print the result and quit.
     static let checkUpdate = CommandLine.arguments.contains("--check-update")

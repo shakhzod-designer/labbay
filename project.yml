@@ -98,10 +98,13 @@ targets:
       - path: Tests/GapirTests
       - path: Gapir/ASR/ASREngine.swift
       - path: Gapir/ASR/Gzip.swift
+      - path: Gapir/ASR/LanguageDetector.swift
+      - path: Gapir/ASR/MixedSpeech.swift
       - path: Gapir/ASR/ModelCatalog.swift
       - path: Gapir/Output/TextPostProcessor.swift
       - path: Gapir/Output/TextChunker.swift
       - path: Gapir/Audio/LevelMeter.swift
+      - path: Gapir/Audio/InputDevice.swift
       - path: Gapir/Hotkey/HotkeyStateMachine.swift
       - path: Gapir/UI/TranscriptTicker.swift
       - path: Gapir/Updates/ReleaseVersion.swift

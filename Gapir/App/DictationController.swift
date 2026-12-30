@@ -110,6 +110,7 @@ final class DictationController {
         // Open the microphone now, before the hold is even confirmed. Starting Core Audio
         // takes time, and people begin to speak the moment they press the key.
         guard models.isReady, permissions.microphone == .granted else { return }
+        recorder.avoidsBluetoothMicrophone = settings.avoidsBluetoothMicrophone
         let id = session
         Task { [recorder] in
             do {
@@ -139,10 +140,12 @@ final class DictationController {
         capsule.showListening(placement: settings.capsulePosition)
 
         let id = session
-        let languages = models.activeLanguages
+        let plan = models.plan
+        let options = settings.textOptions
         liveTask = Task { [weak self, service = models.service, recorder] in
-            await service.runLive(recorder: recorder, languages: languages) { text, _ in
-                Task { @MainActor in self?.livePartial(text, session: id) }
+            await service.runLive(recorder: recorder, plan: plan) { text, language in
+                let shown = options.respell(text, language: language)
+                Task { @MainActor in self?.livePartial(shown, session: id) }
             }
         }
     }
@@ -173,7 +176,7 @@ final class DictationController {
         capsule.showProcessing()
 
         let id = session
-        let languages = models.activeLanguages
+        let plan = models.plan
         let beam = settings.beamSearch ? 4 : 1
         let options = settings.textOptions
         let method = settings.typingMethod
@@ -189,7 +192,7 @@ final class DictationController {
 
             do {
                 // The whole recording again, with full context: more accurate than the live text.
-                let transcript = try await service.transcribe(samples, languages: languages, beam: beam)
+                let transcript = try await service.transcribe(samples, plan: plan, beam: beam)
                 guard id == session, state.phase == .processing else { return }
                 let text = options.process(transcript.text, language: transcript.language)
                 #if DEBUG
