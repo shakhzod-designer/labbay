@@ -137,7 +137,7 @@ struct OnboardingView: View {
                         .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .focused($trialFocused)
                 }
-                Text("Labbay menyu satrida turadi: mikrofon belgisi.")
+                Text("Labbay menyu satrida turadi: L belgisi.")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }

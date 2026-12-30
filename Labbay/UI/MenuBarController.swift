@@ -3,7 +3,7 @@
 import AppKit
 import Observation
 
-/// The menu bar item: a microphone that animates while Labbay listens, and the app's menu.
+/// The menu bar item: the logo, on a filled plate while Labbay listens, and the app's menu.
 @MainActor
 final class MenuBarController: NSObject, NSMenuDelegate {
     private enum Icon: Equatable {
@@ -11,21 +11,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         case notReady
         case listening
         case processing
-
-        var symbol: String {
-            switch self {
-            case .ready: "mic"
-            case .notReady: "mic.slash"
-            case .listening: "mic.fill"
-            case .processing: "waveform"
-            }
-        }
     }
 
     private let environment: AppEnvironment
     private let statusItem: NSStatusItem
-    /// A separate image view inside the status button: `NSImageView` can run symbol effects,
-    /// the button's own image cannot.
+    /// A separate image view inside the status button, which can fade without the button.
     private let imageView = NSImageView()
     private var icon: Icon?
     private var copiedFeedback: Task<Void, Never>?
@@ -84,28 +74,20 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         guard next != icon else { return }
         icon = next
 
-        guard let image = NSImage(systemSymbolName: next.symbol, accessibilityDescription: "Labbay") else { return }
-        image.isTemplate = true
         imageView.removeAllSymbolEffects(animated: false)
-        if imageView.image == nil {
-            imageView.image = image
-        } else {
-            imageView.setSymbolImage(image, contentTransition: .replace.downUp)
-        }
+        imageView.image = Logo.menuBarImage(filled: next == .listening || next == .processing)
+        imageView.alphaValue = next == .notReady ? 0.45 : 1
 
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        guard !reduceMotion else { return }
-        switch next {
-        case .listening:
-            if #available(macOS 15.0, *) {
-                imageView.addSymbolEffect(.breathe, options: .repeating)
-            } else {
-                imageView.addSymbolEffect(.pulse, options: .repeating)
-            }
-        case .processing:
-            imageView.addSymbolEffect(.variableColor.iterative.dimInactiveLayers, options: .repeating)
-        case .ready, .notReady:
-            break
+        imageView.wantsLayer = true
+        imageView.layer?.removeAnimation(forKey: "recognizing")
+        if next == .processing, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            let pulse = CABasicAnimation(keyPath: "opacity")
+            pulse.fromValue = 1
+            pulse.toValue = 0.35
+            pulse.duration = 0.45
+            pulse.autoreverses = true
+            pulse.repeatCount = .infinity
+            imageView.layer?.add(pulse, forKey: "recognizing")
         }
     }
 
@@ -210,7 +192,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         // A quick confirmation in the menu bar itself: the menu has just closed.
         guard let check = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil) else { return }
         check.isTemplate = true
-        imageView.setSymbolImage(check, contentTransition: .replace.downUp)
+        imageView.image = check
+        imageView.alphaValue = 1
         icon = nil
         copiedFeedback?.cancel()
         copiedFeedback = Task { [weak self] in

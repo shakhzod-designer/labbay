@@ -571,12 +571,12 @@
         }
       }
     },
-    "Labbay menyu satrida turadi: mikrofon belgisi." : {
+    "Labbay menyu satrida turadi: L belgisi." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Labbay lives in the menu bar: look for the microphone."
+            "value" : "Labbay lives in the menu bar: look for the L."
           }
         }
       }

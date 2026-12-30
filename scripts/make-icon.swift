@@ -1,6 +1,6 @@
 #!/usr/bin/env swift
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Draws Labbay's app icon (a key with the capsule's seven bars on it) at every size macOS
+// Draws Labbay's app icon (an L made of a text cursor and a line of text) at every size macOS
 // asks for, and writes the asset catalog entry.
 //
 //   swift scripts/make-icon.swift Labbay/Resources/Assets.xcassets/AppIcon.appiconset
@@ -34,39 +34,24 @@ func drawIcon(pixels: Int) -> Data {
         NSColor(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
                 blue: CGFloat(hex & 0xFF) / 255, alpha: 1).cgColor
     }
-    func rounded(_ rect: CGRect, _ radius: CGFloat) -> CGPath {
-        CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
-    }
 
-    // The side of the key, with a soft shadow under it.
     let plate = CGRect(x: 100 * unit, y: 100 * unit, width: 824 * unit, height: 824 * unit)
     context.saveGState()
     context.setShadow(offset: CGSize(width: 0, height: -10 * unit), blur: 24 * unit,
                       color: NSColor.black.withAlphaComponent(0.30).cgColor)
-    context.addPath(rounded(plate, 186 * unit))
-    context.setFillColor(color(0x064340))
+    context.addPath(CGPath(roundedRect: plate, cornerWidth: 186 * unit, cornerHeight: 186 * unit, transform: nil))
+    context.setFillColor(color(0xB8322F))
     context.fillPath()
     context.restoreGState()
 
-    // Its top.
-    let top = CGRect(x: plate.minX, y: plate.minY + 64 * unit, width: plate.width, height: plate.height - 64 * unit)
-    context.addPath(rounded(top, 186 * unit))
-    context.setFillColor(color(0x0B726E))
-    context.fillPath()
-
-    // The legend: the capsule's seven bars, tallest in the middle.
-    let heights: [CGFloat] = [0.26, 0.50, 0.76, 1.0, 0.76, 0.50, 0.26]
-    let barWidth = 54 * unit
-    let gap = 36 * unit
-    let total = CGFloat(heights.count) * barWidth + CGFloat(heights.count - 1) * gap
-    var x = top.midX - total / 2
-    for height in heights {
-        let barHeight = max(barWidth, 400 * unit * height)
-        context.addPath(rounded(CGRect(x: x, y: top.midY - barHeight / 2, width: barWidth, height: barHeight), barWidth / 2))
-        x += barWidth + gap
+    // The mark, as in Labbay/UI/Logo.swift: a text cursor and the line it has just written.
+    let scale = 5.4 * unit
+    let origin = CGPoint(x: plate.midX - 50 * scale, y: plate.midY - 50 * scale)
+    context.setFillColor(color(0xFBF1E4))
+    for bar in [CGRect(x: 21, y: 12, width: 18, height: 76), CGRect(x: 47, y: 12, width: 32, height: 18)] {
+        context.fill(CGRect(x: origin.x + bar.minX * scale, y: origin.y + bar.minY * scale,
+                            width: bar.width * scale, height: bar.height * scale))
     }
-    context.setFillColor(color(0xC9F4EE))
-    context.fillPath()
 
     NSGraphicsContext.restoreGraphicsState()
     guard let png = bitmap.representation(using: .png, properties: [:]) else {
