@@ -1,3 +1,4 @@
 [submodule "Vendor/tinyasr"]
 	path = Vendor/tinyasr
 	url = https://github.com/dkaraush/tinyasr
+	shallow = true
