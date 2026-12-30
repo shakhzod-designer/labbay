@@ -52,7 +52,7 @@ macOS 14 or later, Apple's Command Line Tools and [Rust](https://rustup.rs).
 
 ```sh
 xcode-select --install          # if the Command Line Tools are not installed
-git clone --recurse-submodules https://github.com/shakhzod-designer/labbay.git
+git clone https://github.com/shakhzod-designer/labbay.git
 cd labbay
 scripts/build-clt.sh
 cp -R dist/Labbay.app /Applications/

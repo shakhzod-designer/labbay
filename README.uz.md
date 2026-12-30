@@ -42,7 +42,7 @@ undan yangisi, Apple Command Line Tools va [Rust](https://rustup.rs) kerak.
 
 ```sh
 xcode-select --install          # Command Line Tools o'rnatilmagan bo'lsa
-git clone --recurse-submodules https://github.com/shakhzod-designer/labbay.git
+git clone https://github.com/shakhzod-designer/labbay.git
 cd labbay
 scripts/build-clt.sh
 cp -R dist/Labbay.app /Applications/

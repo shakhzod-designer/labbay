@@ -35,7 +35,6 @@ export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 for tool in xcodegen cargo xcodebuild codesign hdiutil; do
   command -v "$tool" >/dev/null || fail "$tool is not installed"
 done
-[[ -f Vendor/tinyasr/Cargo.toml ]] || fail "Vendor/tinyasr is empty: run git submodule update --init"
 
 VERSION="$(awk -F'"' '/MARKETING_VERSION:/ {print $2; exit}' project.yml)"
 [[ -n "$VERSION" ]] || fail "cannot read MARKETING_VERSION from project.yml"

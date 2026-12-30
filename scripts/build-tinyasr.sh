@@ -24,8 +24,16 @@ TARGET="aarch64-apple-darwin"
 export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-14.0}"
 
 if [[ ! -f "$SRC/Cargo.toml" ]]; then
-  echo "error: $SRC is empty. Run: git submodule update --init --recursive" >&2
-  exit 1
+  # The submodule with its models and history is over 2 GB. Building needs only the code of the
+  # pinned commit, a few megabytes; the app downloads the models it uses by itself.
+  echo "==> Fetching the tinyasr source"
+  COMMIT="$(git -C "$ROOT" rev-parse HEAD:Vendor/tinyasr)"
+  mkdir -p "$SRC"
+  [[ -e "$SRC/.git" ]] || git -C "$SRC" init -q
+  git -C "$SRC" remote add origin "$(git config -f "$ROOT/.gitmodules" submodule.Vendor/tinyasr.url)" 2>/dev/null || true
+  git -C "$SRC" sparse-checkout set --no-cone '/*' '!/models/'
+  git -C "$SRC" fetch -q --depth 1 --filter=blob:none origin "$COMMIT"
+  git -C "$SRC" -c advice.detachedHead=false checkout -q "$COMMIT"
 fi
 
 # Xcode build phases run with a minimal PATH; cargo usually lives in ~/.cargo/bin.

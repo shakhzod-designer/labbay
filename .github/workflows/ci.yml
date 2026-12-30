@@ -19,8 +19,6 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: recursive
 
       - name: Tools
         id: tools
@@ -28,7 +26,7 @@ jobs:
           xcodebuild -version
           brew install xcodegen
           rustup target add aarch64-apple-darwin
-          echo "tinyasr=$(git -C Vendor/tinyasr rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "tinyasr=$(git rev-parse HEAD:Vendor/tinyasr)" >> "$GITHUB_OUTPUT"
 
       # The Rust library takes most of a cold build; it only changes with what is in Vendor.
       - name: Cache the tinyasr build
