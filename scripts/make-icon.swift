@@ -1,9 +1,9 @@
 #!/usr/bin/env swift
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Draws Gapir's app icon (the capsule's seven bars on a rounded square) at every size macOS
+// Draws Labbay's app icon (a key with the capsule's seven bars on it) at every size macOS
 // asks for, and writes the asset catalog entry.
 //
-//   swift scripts/make-icon.swift Gapir/Resources/Assets.xcassets/AppIcon.appiconset
+//   swift scripts/make-icon.swift Labbay/Resources/Assets.xcassets/AppIcon.appiconset
 
 import AppKit
 
@@ -30,67 +30,43 @@ func drawIcon(pixels: Int) -> Data {
 
     // The macOS icon grid: an 824 pt rounded square inside a 1024 pt canvas.
     let unit = size / 1024
-    let plate = CGRect(x: 100 * unit, y: 100 * unit, width: 824 * unit, height: 824 * unit)
-    let platePath = CGPath(roundedRect: plate, cornerWidth: 186 * unit, cornerHeight: 186 * unit, transform: nil)
+    func color(_ hex: UInt32) -> CGColor {
+        NSColor(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255, alpha: 1).cgColor
+    }
+    func rounded(_ rect: CGRect, _ radius: CGFloat) -> CGPath {
+        CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+    }
 
-    // Soft drop shadow under the plate.
+    // The side of the key, with a soft shadow under it.
+    let plate = CGRect(x: 100 * unit, y: 100 * unit, width: 824 * unit, height: 824 * unit)
     context.saveGState()
     context.setShadow(offset: CGSize(width: 0, height: -10 * unit), blur: 24 * unit,
                       color: NSColor.black.withAlphaComponent(0.30).cgColor)
-    context.addPath(platePath)
-    context.setFillColor(NSColor.black.cgColor)
+    context.addPath(rounded(plate, 186 * unit))
+    context.setFillColor(color(0x064340))
     context.fillPath()
     context.restoreGState()
 
-    // The plate: a deep indigo-to-violet gradient.
-    context.saveGState()
-    context.addPath(platePath)
-    context.clip()
-    let colors = [
-        NSColor(srgbRed: 0.33, green: 0.30, blue: 0.96, alpha: 1).cgColor,
-        NSColor(srgbRed: 0.52, green: 0.28, blue: 0.93, alpha: 1).cgColor,
-        NSColor(srgbRed: 0.16, green: 0.14, blue: 0.52, alpha: 1).cgColor,
-    ] as CFArray
-    let space = CGColorSpace(name: CGColorSpace.sRGB)!
-    let gradient = CGGradient(colorsSpace: space, colors: colors, locations: [0, 0.45, 1])!
-    context.drawLinearGradient(
-        gradient,
-        start: CGPoint(x: plate.minX, y: plate.maxY),
-        end: CGPoint(x: plate.maxX, y: plate.minY),
-        options: []
-    )
-    // A highlight from above, as if the plate were lit.
-    let glow = CGGradient(colorsSpace: space, colors: [
-        NSColor.white.withAlphaComponent(0.30).cgColor,
-        NSColor.white.withAlphaComponent(0).cgColor,
-    ] as CFArray, locations: [0, 1])!
-    context.drawRadialGradient(
-        glow,
-        startCenter: CGPoint(x: plate.midX, y: plate.maxY), startRadius: 0,
-        endCenter: CGPoint(x: plate.midX, y: plate.maxY), endRadius: 620 * unit,
-        options: []
-    )
-    context.restoreGState()
+    // Its top.
+    let top = CGRect(x: plate.minX, y: plate.minY + 64 * unit, width: plate.width, height: plate.height - 64 * unit)
+    context.addPath(rounded(top, 186 * unit))
+    context.setFillColor(color(0x0B726E))
+    context.fillPath()
 
-    // Seven bars, tallest in the middle: the capsule's waveform.
-    let heights: [CGFloat] = [0.26, 0.48, 0.74, 1.0, 0.66, 0.42, 0.22]
-    let barWidth = 58 * unit
-    let gap = 38 * unit
+    // The legend: the capsule's seven bars, tallest in the middle.
+    let heights: [CGFloat] = [0.26, 0.50, 0.76, 1.0, 0.76, 0.50, 0.26]
+    let barWidth = 54 * unit
+    let gap = 36 * unit
     let total = CGFloat(heights.count) * barWidth + CGFloat(heights.count - 1) * gap
-    let tallest = 440 * unit
-    var x = plate.midX - total / 2
-    context.saveGState()
-    context.setShadow(offset: CGSize(width: 0, height: -6 * unit), blur: 18 * unit,
-                      color: NSColor.black.withAlphaComponent(0.25).cgColor)
+    var x = top.midX - total / 2
     for height in heights {
-        let barHeight = max(barWidth, tallest * height)
-        let rect = CGRect(x: x, y: plate.midY - barHeight / 2, width: barWidth, height: barHeight)
-        context.addPath(CGPath(roundedRect: rect, cornerWidth: barWidth / 2, cornerHeight: barWidth / 2, transform: nil))
+        let barHeight = max(barWidth, 400 * unit * height)
+        context.addPath(rounded(CGRect(x: x, y: top.midY - barHeight / 2, width: barWidth, height: barHeight), barWidth / 2))
         x += barWidth + gap
     }
-    context.setFillColor(NSColor.white.cgColor)
+    context.setFillColor(color(0xC9F4EE))
     context.fillPath()
-    context.restoreGState()
 
     NSGraphicsContext.restoreGraphicsState()
     guard let png = bitmap.representation(using: .png, properties: [:]) else {

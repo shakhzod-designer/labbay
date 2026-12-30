@@ -1,4 +1,4 @@
-# Contributing to Gapir
+# Contributing to Labbay
 
 Thanks for wanting to help. Bug reports, fixes, translations and new ideas are all welcome.
 
@@ -6,28 +6,28 @@ Thanks for wanting to help. Bug reports, fixes, translations and new ideas are a
 
 Open an issue and say:
 
-- your Mac (chip) and macOS version, and the Gapir version (menu bar › About Gapir);
+- your Mac (chip) and macOS version, and the Labbay version (Settings › App);
 - what you did, what you expected, and what happened instead;
-- for typing problems: which app the text was going into, and whether Settings › General ›
+- for typing problems: which app the text was going into, and whether Settings › Dictation ›
   typing method was keystrokes or paste;
 - for recognition problems: the model and language, and roughly what you said. Do not attach
   recordings of anything private.
 
-Wrong words in the transcript usually come from the model, not from Gapir: those are best
+Wrong words in the transcript usually come from the model, not from Labbay: those are best
 reported to [tinyasr](https://github.com/dkaraush/tinyasr).
 
 ## Setting up
 
-Follow [Building from source](README.md#building-from-source). Two things to know:
+Follow [Building with Xcode](README.md#building-with-xcode). Two things to know:
 
-- `Gapir.xcodeproj` is generated and not committed. Change `project.yml` and run
+- `Labbay.xcodeproj` is generated and not committed. Change `project.yml` and run
   `xcodegen generate`; anything changed in Xcode's project editor is lost on the next run.
 - Run `scripts/setup-signing.sh` once, or macOS forgets the app's permissions on every rebuild.
 
 ## Before you open a pull request
 
 ```sh
-xcodebuild -project Gapir.xcodeproj -scheme Gapir -derivedDataPath build test
+xcodebuild -project Labbay.xcodeproj -scheme Labbay -derivedDataPath build test
 scripts/check-strings.py
 ```
 
@@ -53,7 +53,7 @@ Keep a pull request to one change, and say in its description what you tested an
 
 The source language of the interface is Uzbek in the new Latin alphabet: `ö ğ ş ç`, and `ʼ`
 for the tutuq belgisi (not `oʻ gʻ sh ch`). The Uzbek text is the key in
-`Gapir/Resources/Localizable.xcstrings`; every key needs an English translation there.
+`Labbay/Resources/Localizable.xcstrings`; every key needs an English translation there.
 `scripts/check-strings.py` reports strings that have none, entries no code uses any more, and
 translations whose format specifiers differ.
 
@@ -61,14 +61,14 @@ translations whose format specifiers differ.
 
 The capsule must never take keyboard focus or catch a click, whatever state it is in.
 `--demo-capsule` prints where focus is at each step: the frontmost app must not change and
-`gapirActive` must stay `false`.
+`labbayActive` must stay `false`.
 
 Motion should be calm: one thing moves at a time, text never bounces, and everything has a
 plain fade for Reduce Motion.
 
 ## License
 
-Gapir is GPL-3.0-or-later. By contributing you agree that your contribution is distributed
+Labbay is GPL-3.0-or-later. By contributing you agree that your contribution is distributed
 under the same license. New source files start with
 
 ```swift

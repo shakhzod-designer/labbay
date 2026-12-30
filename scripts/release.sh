@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds a Release of Gapir, signs it with a Developer ID, notarizes it and makes a DMG.
+# Builds a Release of Labbay, signs it with a Developer ID, notarizes it and makes a DMG.
 #
 #   scripts/release.sh            build, sign, DMG, notarize, staple
 #   scripts/release.sh --local    build and DMG only, signed as in development (no Developer
@@ -9,11 +9,11 @@
 # For a real release, set:
 #   DEVELOPER_ID     the signing identity, e.g. "Developer ID Application: Your Name (TEAMID)"
 #                    (default: the first Developer ID Application identity in the keychain)
-#   NOTARY_PROFILE   a notarytool keychain profile (default: "gapir-notary"). Create it once:
-#                      xcrun notarytool store-credentials gapir-notary \
+#   NOTARY_PROFILE   a notarytool keychain profile (default: "labbay-notary"). Create it once:
+#                      xcrun notarytool store-credentials labbay-notary \
 #                        --apple-id you@example.com --team-id TEAMID --password app-specific-password
 #
-# Output: dist/Gapir-<version>.dmg
+# Output: dist/Labbay-<version>.dmg
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -41,10 +41,10 @@ VERSION="$(awk -F'"' '/MARKETING_VERSION:/ {print $2; exit}' project.yml)"
 [[ -n "$VERSION" ]] || fail "cannot read MARKETING_VERSION from project.yml"
 
 DERIVED="$ROOT/build/release"
-APP="$DERIVED/Build/Products/Release/Gapir.app"
+APP="$DERIVED/Build/Products/Release/Labbay.app"
 DIST="$ROOT/dist"
-DMG="$DIST/Gapir-$VERSION.dmg"
-ENTITLEMENTS="$ROOT/Gapir/Resources/Gapir.entitlements"
+DMG="$DIST/Labbay-$VERSION.dmg"
+ENTITLEMENTS="$ROOT/Labbay/Resources/Labbay.entitlements"
 
 # (Expanded below in the form that macOS's bash 3.2 accepts for an empty array under `set -u`.)
 SIGN_SETTINGS=()
@@ -54,7 +54,7 @@ if [[ $LOCAL -eq 0 ]]; then
     DEVELOPER_ID="$(awk -F'"' '/"Developer ID Application: / {print $2; exit}' <<<"$IDENTITIES")"
   fi
   [[ -n "${DEVELOPER_ID:-}" ]] || fail "no Developer ID Application identity found. Set DEVELOPER_ID, or use --local."
-  NOTARY_PROFILE="${NOTARY_PROFILE:-gapir-notary}"
+  NOTARY_PROFILE="${NOTARY_PROFILE:-labbay-notary}"
   xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
     || fail "notarytool profile \"$NOTARY_PROFILE\" does not work. See the top of this script."
   TEAM="$(sed -n 's/.*(\([A-Z0-9]*\))$/\1/p' <<<"$DEVELOPER_ID")"
@@ -71,9 +71,9 @@ fi
 step "Generating the Xcode project"
 xcodegen generate --quiet
 
-step "Building Gapir $VERSION (Release)"
+step "Building Labbay $VERSION (Release)"
 rm -rf "$DERIVED"
-xcodebuild -project Gapir.xcodeproj -scheme Gapir -configuration Release \
+xcodebuild -project Labbay.xcodeproj -scheme Labbay -configuration Release \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath "$DERIVED" -quiet build ${SIGN_SETTINGS[@]+"${SIGN_SETTINGS[@]}"}
 [[ -d "$APP" ]] || fail "the build produced no app at $APP"
@@ -96,14 +96,14 @@ if [[ $LOCAL -eq 0 ]]; then
 fi
 
 step "Making the disk image"
-STAGE="$(mktemp -d "${TMPDIR:-/tmp}/gapir-dmg.XXXXXX")"
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/labbay-dmg.XXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT
-cp -R "$APP" "$STAGE/Gapir.app"
+cp -R "$APP" "$STAGE/Labbay.app"
 ln -s /Applications "$STAGE/Applications"
 cp LICENSE "$STAGE/LICENSE.txt"
 mkdir -p "$DIST"
 rm -f "$DMG"
-hdiutil create -volname "Gapir $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov -quiet "$DMG"
+hdiutil create -volname "Labbay $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov -quiet "$DMG"
 
 if [[ $LOCAL -eq 1 ]]; then
   step "Done (local build: not notarized)"

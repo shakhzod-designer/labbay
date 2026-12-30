@@ -5,7 +5,7 @@
 Reports strings used in code that have no English translation, catalog entries no code uses
 any more, and translations whose format specifiers (%@, %lld) differ from the source.
 
-    xcodebuild -project Gapir.xcodeproj -scheme Gapir -derivedDataPath build build
+    xcodebuild -project Labbay.xcodeproj -scheme Labbay -derivedDataPath build build
     scripts/check-strings.py            # reads build/, exits 1 if anything is wrong
 """
 import glob
@@ -16,9 +16,9 @@ import sys
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 build = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "build")
-catalog_path = os.path.join(root, "Gapir", "Resources", "Localizable.xcstrings")
+catalog_path = os.path.join(root, "Labbay", "Resources", "Localizable.xcstrings")
 
-pattern = os.path.join(build, "Build", "Intermediates.noindex", "Gapir.build", "*", "Gapir.build",
+pattern = os.path.join(build, "Build", "Intermediates.noindex", "Labbay.build", "*", "Labbay.build",
                        "Objects-normal", "*", "*.stringsdata")
 files = glob.glob(pattern)
 if not files:

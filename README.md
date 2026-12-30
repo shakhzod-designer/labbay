@@ -1,98 +1,81 @@
 <p align="center">
-  <img src="Gapir/Resources/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="128" height="128" alt="Gapir icon">
+  <img src="Labbay/Resources/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="128" height="128" alt="Labbay icon">
 </p>
 
-<h1 align="center">Gapir</h1>
+<h1 align="center">Labbay</h1>
 
 <p align="center">
-  Push-to-talk dictation for macOS that never leaves your Mac.<br>
-  Hold a key, speak, release: what you said is typed into whatever window is focused.
+  Dictation for macOS in Uzbek, English and Russian, even in one sentence.<br>
+  Hold a key, speak, release: the text is typed where your cursor is. It all runs on your Mac.
 </p>
 
 <p align="center">
-  <a href="https://github.com/dilkhushvakhabov/gapir/releases/latest"><img src="https://img.shields.io/github/v/release/dilkhushvakhabov/gapir?label=download&color=7B4FE0" alt="Latest release"></a>
-  <a href="https://github.com/dilkhushvakhabov/gapir/actions/workflows/ci.yml"><img src="https://github.com/dilkhushvakhabov/gapir/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/shakhzod-designer/labbay/actions/workflows/ci.yml"><img src="https://github.com/shakhzod-designer/labbay/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-000000?logo=apple" alt="macOS 14 or later">
   <img src="https://img.shields.io/badge/Apple%20Silicon-arm64-555555" alt="Apple Silicon">
-  <img src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white" alt="Swift 6">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="GPL-3.0-or-later"></a>
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.uz.md">Özbekça</a>
+  <b>English</b> · <a href="README.uz.md">O'zbekcha</a>
 </p>
 
 <p align="center">
-  <img src="docs/capsule.png" width="720" alt="The Gapir capsule while listening, while recognizing, and when the text has been typed">
+  <img src="docs/capsule.png" width="720" alt="The Labbay capsule while listening, while recognizing, and when the text has been typed">
 </p>
 
-Gapir (Uzbek for "speak") is a small menu bar app. Speech recognition is done by
-[tinyasr](https://github.com/dkaraush/tinyasr), which runs entirely on your Mac: no account,
-no server, no audio sent anywhere.
+*Labbay* is what you answer in Uzbek when someone calls you: "yes, I'm listening".
 
-- **Uzbek first.** The default model writes Uzbek in Latin, in Cyrillic, or in Latin with
-  Russian words left as they are. The other tinyasr models (English, Russian, Ukrainian and
-  more) can be picked in Settings.
-- **Works in every app.** The text is typed as keystrokes, or pasted when it is long, into
-  whatever has keyboard focus.
-- **Out of the way.** Nothing is on screen until you hold the key. The capsule never takes
-  keyboard focus and never catches a click.
-- **Private.** Gapir uses the network for two things only: downloading a model when you ask
-  for it, and keeping itself up to date from GitHub (which you can turn off).
-- **Updates itself.** A new version is downloaded and checked in the background; one click
-  installs it and brings Gapir back.
-- **Native.** Swift 6, SwiftUI and AppKit, no third-party Swift dependencies. Liquid Glass on
-  macOS 26 and later, a material blur before.
+Labbay is built on [Gapir](https://github.com/dilkhushvakhabov/gapir) by dilkhushvakhabov, whose
+commits are in this repository's history. It is a separate project: please report its problems
+here, not there.
+
+## What it adds to Gapir
+
+- **Tells the language by itself.** Speak Uzbek, English or Russian with the same key.
+- **Mixed speech.** English and Russian words said inside an Uzbek sentence are kept. English
+  works well, Russian is still weak: [the numbers](#how-it-is-put-together).
+- **Old Latin spelling.** Uzbek comes out as `o' g' sh ch`, or as `ö ğ ş ç` if you prefer.
+- **Music keeps its quality.** With Bluetooth headphones it records from the Mac's own
+  microphone, so the headphones do not drop to call quality.
+- **A new interface**, with five colour themes.
+- **Builds without Xcode.**
+
+<p align="center">
+  <img src="docs/settings.png" width="640" alt="Settings: Dictation">
+</p>
 
 ## Install
 
-1. Download `Gapir-x.y.z.dmg` from the [latest release](https://github.com/dilkhushvakhabov/gapir/releases/latest).
-2. Open it and drag **Gapir** to **Applications**.
-3. Start Gapir. Onboarding asks for the permissions it needs and downloads the Uzbek model
-   (34 MB).
+There is no ready-made download yet, so build it yourself. You need a Mac with Apple Silicon,
+macOS 14 or later, Apple's Command Line Tools and [Rust](https://rustup.rs).
 
-Requires a Mac with Apple Silicon and macOS 14 or later. Releases are signed with a
-Developer ID and notarized by Apple.
+```sh
+xcode-select --install          # if the Command Line Tools are not installed
+git clone --recurse-submodules https://github.com/shakhzod-designer/labbay.git
+cd labbay
+scripts/build-clt.sh
+cp -R dist/Labbay.app /Applications/
+open /Applications/Labbay.app
+```
+
+The first launch walks through the permissions and downloads the Uzbek model. The
+English-Russian model and the language detector follow in the background: about 80 MB in all.
 
 ## Using it
 
-1. Hold **Right Option**. After 150 ms a capsule appears at the bottom of the screen. The
-   microphone is only ever open while the key is down.
+1. Hold **Right Option**. A capsule appears at the bottom of the screen. The microphone is only
+   ever open while the key is down.
 2. Speak. The capsule shows the text as it is recognized.
-3. Release. The whole recording is recognized once more with full context, and that text is
-   typed into the focused app.
+3. Release. The whole recording is recognized once more, and that text is typed into the
+   focused app.
 
 Esc while holding cancels. Pressing any other key, or clicking before anything was recognized,
 cancels silently, so Option+letter and Option-click keep working as usual. Holds shorter than
 0.3 s are ignored; a recording stops by itself after 120 s.
 
-The menu bar icon shows the state, and its menu holds the last transcript (click to copy),
-Settings, About and Quit.
-
-<p align="center">
-  <img src="docs/onboarding.png" width="330" alt="Onboarding: the welcome page">
-  &nbsp;
-  <img src="docs/settings.png" width="330" alt="Settings: General">
-</p>
-
-### Settings
-
-| | |
-| --- | --- |
-| Hotkey | Right Option, Left Option, Right Command or Fn |
-| Typing | Keystrokes, or paste (the clipboard is put back afterwards). Text over 300 characters is always pasted |
-| Text | A space after the text; apostrophe style; dropping a trailing `...` |
-| Model | Download another model or use your own file; which scripts to recognize; beam search on or off |
-| Capsule | At the bottom above the Dock, or at the top near the notch |
-| Interface | Uzbek or English; launch at login |
-| Updates | A daily check for a newer version, on by default. A new version is downloaded and checked, then Gapir asks: “Install and Relaunch” or “Later” |
-
-### Uzbek spelling
-
-The Uzbek model writes the new Latin alphabet: `ö ğ ş ç` (and `ʼ` for the tutuq belgisi).
-Gapir types that exactly as it is. Settings › Text can change the apostrophe only (keep it,
-`ʻ` U+02BB, or ASCII `'`), and can drop the `...` the model puts at the end of a sentence that
-was cut off.
+The key, the capsule's place, the languages, the spelling and the colour are in Settings, which
+opens from the menu bar icon.
 
 ## Permissions and privacy
 
@@ -103,85 +86,74 @@ was cut off.
 | Input Monitoring | Only if the hotkey is still not seen with Accessibility granted | - |
 
 Onboarding walks through them on first launch, and Settings › Permissions shows their state
-live. A permission granted while Gapir runs takes effect at once, without a restart.
+live. A permission granted while Labbay runs takes effect at once, without a restart.
 
-What Gapir keeps: your settings, and the downloaded models in
-`~/Library/Application Support/Gapir/models/`. Recordings exist only in memory, and so does the
+What Labbay keeps: your settings, and the downloaded models in
+`~/Library/Application Support/Labbay/models/`. Recordings exist only in memory, and so does the
 last transcript, until you quit. There is no analytics.
 
-Once a day Gapir asks GitHub for the number of the latest release, and downloads that release
+Once a day Labbay asks GitHub for the number of the latest release, and downloads that release
 when it is newer. The requests say nothing about you or your Mac. Nothing is installed without
-asking, and Settings › General turns all of it off.
+asking, and Settings › App turns all of it off.
 
-A downloaded version is installed only if macOS confirms that it is Gapir, unchanged, signed
+A downloaded version is installed only if macOS confirms that it is Labbay, unchanged, signed
 with the same Developer ID as the copy that is running. If the installed copy cannot replace
 itself (it was built from source, or sits in a folder you may not write to), it only tells you
 about the new version and opens its page.
 
-## Building from source
+## Building with Xcode
 
-Requirements: Xcode 26 or later (the macOS 26 SDK, for Liquid Glass),
+For development. Requirements: Xcode 26 or later,
 [XcodeGen](https://github.com/yonaskolb/XcodeGen), and Rust with the Apple Silicon target.
 
 ```sh
 brew install xcodegen
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # if Rust is not installed
 rustup target add aarch64-apple-darwin
-
-git clone --recurse-submodules https://github.com/dilkhushvakhabov/gapir.git
-cd gapir
 scripts/setup-signing.sh        # optional, see below
 xcodegen generate
-open Gapir.xcodeproj            # then Run
-```
-
-Or from the command line:
-
-```sh
-xcodebuild -project Gapir.xcodeproj -scheme Gapir -configuration Debug -derivedDataPath build build
-open build/Build/Products/Debug/Gapir.app
+open Labbay.xcodeproj           # then Run
 ```
 
 The Xcode project is generated from `project.yml` and is not committed. Its `TinyASR` target
-runs `scripts/build-tinyasr.sh`, which builds the Rust library with
-`cargo build --release --features c-api --target aarch64-apple-darwin` and stages
-`libtinyasr.a`, `tinyasr.h` and a module map in `Vendor/tinyasr-build/`, so that Swift can
-`import TinyASR`.
+runs `scripts/build-tinyasr.sh`, which builds tinyasr and tinylid into one static library for
+Swift.
 
-macOS ties permission grants to the app's code signature. An ad-hoc signed development build
-gets a new signature on every rebuild and loses them each time: run `scripts/setup-signing.sh`
-once to sign development builds with your own Apple Development certificate instead.
+macOS ties permission grants to the app's code signature. An ad-hoc signed build gets a new
+signature every time and loses them: run `scripts/setup-signing.sh` once to sign development
+builds with your own Apple Development certificate instead.
 
 ### Models
 
-Models are not in this repository. On first run Gapir downloads the selected one and the
+Models are not in this repository. On first run Labbay downloads the selected one and the
 Silero VAD from the tinyasr repository, at the revision the submodule is pinned to, checks
-their SHA-256 and unpacks them to `~/Library/Application Support/Gapir/models/`.
-Settings › Model can download another model or use a `.tzf` / `.tzf.gz` file of your own.
+their SHA-256 and unpacks them to `~/Library/Application Support/Labbay/models/`.
+The language detector comes from the tinylid repository in the same way.
+Settings › Languages can download another model or use a `.tzf` / `.tzf.gz` file of your own.
 
 ### Checking that it works
 
 ```sh
 # Unit tests (hotkey state machine, text processing, transcript strip, versions, gzip, tinyasr JSON, catalog)
-xcodebuild -project Gapir.xcodeproj -scheme Gapir -derivedDataPath build test
+xcodebuild -project Labbay.xcodeproj -scheme Labbay -derivedDataPath build test
 
 # Every string in the code has an English translation (run after a build)
 scripts/check-strings.py
 
 # The tinyasr binding alone, on audio files
-xcodebuild -project Gapir.xcodeproj -scheme gapir-cli -derivedDataPath build build
-M="$HOME/Library/Application Support/Gapir/models"
-build/Build/Products/Debug/gapir-cli --model "$M/uz.tzf" --vad "$M/silero_vad.onnx" --lang uz-Latn recording.wav
+xcodebuild -project Labbay.xcodeproj -scheme labbay-cli -derivedDataPath build build
+M="$HOME/Library/Application Support/Labbay/models"
+build/Build/Products/Debug/labbay-cli --model "$M/uz.tzf" --vad "$M/silero_vad.onnx" --lang uz-Latn recording.wav
 ```
 
 Debug builds of the app also take these launch arguments (run the binary inside the bundle,
-`build/Build/Products/Debug/Gapir.app/Contents/MacOS/Gapir`):
+`build/Build/Products/Debug/Labbay.app/Contents/MacOS/Labbay`):
 
 | Argument | What it does |
 | --- | --- |
 | `--selftest recording.wav` | Runs the file through the real pipeline (model download and load, live recognition, final pass, capsule) with no microphone, hotkey or typing; prints the text, the release-to-text time, memory and idle CPU |
-| `--demo-capsule` | Plays every capsule state with a made-up voice and prints where keyboard focus is. Add `--demo-hold listening\|processing\|done\|nospeech\|cancelled\|error`, `--demo-top`, `--demo-appearance light\|dark`, `--legacy-surface` |
-| `--show-settings`, `--settings-tab 0…3`, `--show-about`, `--onboarding-step 0…5`, `--no-onboarding` | Open or skip windows at launch |
+| `--demo-capsule` | Plays every capsule state with a made-up voice and prints where keyboard focus is. Add `--demo-hold listening\|processing\|done\|nospeech\|cancelled\|error`, `--demo-top`, `--demo-appearance light\|dark` |
+| `--snapshots folder` | Draws every window to PNG files, light and dark, and quits |
+| `--show-settings`, `--settings-tab 0…4`, `--onboarding-step 0…5`, `--no-onboarding` | Open or skip windows at launch |
 | `--check-update` | Asks GitHub for the latest release once, prints the answer and quits. `--pretend-version 0.0.1` sets the version it compares against |
 | `--self-update` | Lets this development build update itself and checks at launch, to try the updater out: run it on a **copy** of the app, with `--pretend-version`. `--install-update` installs without asking, `--update-from file.dmg` takes the update from a file, `--verify-update Some.app` only says whether that app would be accepted |
 
@@ -200,38 +172,43 @@ profile; the top of the script says how to create one. The app is not sandboxed 
 posting keystrokes do not work in the sandbox) and uses the Hardened Runtime with the
 audio-input entitlement.
 
+`scripts/build-clt.sh` makes an ad-hoc signed app without Xcode; other Macs warn about it, and it
+cannot update itself.
+
 To publish a version: raise `MARKETING_VERSION` in `project.yml`, add it to `CHANGELOG.md`,
 run `scripts/release.sh`, then
 
 ```sh
-gh release create v0.1.1 dist/Gapir-0.1.1.dmg --title "Gapir 0.1.1" --notes "…"
+gh release create v0.2.0 dist/Labbay-0.2.0.dmg --title "Labbay 0.2.0" --notes "…"
 ```
 
 The tag must be `v` and the version, and the disk image must keep the name the script gave it
-(`Gapir-0.1.1.dmg`): installed copies find the release by the tag and download exactly that
-file. They look at the repository named by `GapirRepository` in `project.yml`; a fork puts its
+(`Labbay-0.2.0.dmg`): installed copies find the release by the tag and download exactly that
+file. They look at the repository named by `LabbayRepository` in `project.yml`; a fork puts its
 own there, and its copies then accept only updates signed by the fork's own team.
 
 ## How it is put together
 
 ```
-Gapir/
-  App/          GapirApp, AppDelegate, AppState (state machine), AppSettings, DictationController
+Labbay/
+  App/          LabbayApp, AppDelegate, AppState (state machine), AppSettings, DictationController
   Hotkey/       HotkeyStateMachine (pure logic), HotkeyMonitor (listen-only CGEventTap)
-  Audio/        AudioRecorder (AVAudioEngine → 16 kHz mono Float32), LevelMeter
+  Audio/        AudioRecorder (→ 16 kHz mono Float32), InputDevice (the Mac's own microphone when
+                the input is a Bluetooth headset), LevelMeter
   ASR/          ASREngine (tinyasr wrapper), TranscriptionService (actor), ModelManager,
-                ModelCatalog, Gzip
+                ModelCatalog, Gzip, LanguageDetector (tinylid), MixedSpeech
   Output/       TextInjector (keystrokes or paste), TextPostProcessor, TextChunker
   Permissions/  PermissionsManager
   Updates/      UpdateChecker (daily look at GitHub releases), UpdateInstaller, UpdatePackage
                 (download, check, replace), CodeSignature, ReleaseVersion
   UI/           CapsulePanel, CapsuleView, WaveformView, TranscriptTicker, MenuBarController,
-                SettingsView, OnboardingView, AboutView
+                SettingsView, OnboardingView, UpdateView, Theme
   Resources/    Localizable.xcstrings, InfoPlist.xcstrings, Assets
-Tools/gapir-cli/  command-line check of the binding
-Tests/GapirTests/
-Vendor/tinyasr    (submodule), Vendor/tinyasr-build (generated)
-scripts/          build-tinyasr.sh, setup-signing.sh, release.sh, check-strings.py, make-icon.swift
+Tools/labbay-cli/  command-line check of the binding
+Tests/LabbayTests/
+Vendor/tinyasr    (submodule), Vendor/tinylid (a copy), Vendor/speech (both in one library),
+                  Vendor/tinyasr-build (generated)
+scripts/          build-tinyasr.sh, setup-signing.sh, release.sh, build-clt.sh, check-strings.py, make-icon.swift
 ```
 
 `AppState` moves through `idle → arming → listening → processing → done / noSpeech /
@@ -244,9 +221,21 @@ Where tinyasr differs from what one might expect:
 - The streaming session shows text while you speak; the final text comes from its separate
   file API, which sees the whole recording at once.
 - Models ship gzip-compressed, and a Silero VAD file is needed next to the recognizer.
-- The `uz` model also lists `en`, which it was not trained for; Gapir hides it.
+- The `uz` model also lists `en`, which it was not trained for; Labbay hides it.
 - The recognizer needs a little silence before the first word, so every recording starts
   with 200 ms of it.
+
+How several languages work:
+
+- **Which language.** tinylid listens to the recording and picks the Uzbek model or the
+  English-Russian one.
+- **Mixed speech.** The Uzbek model leaves out words of other languages. `MixedSpeech` looks for
+  stretches of 0.7 s or more that have sound but no words, and gives them to the other model.
+  On 40 test clips spliced from FLEURS recordings (about 80 % Uzbek, 15 % English, 5 % Russian)
+  this raised the share of recognized words from 5 % to 75 % for English and from 0 % to 25 % for
+  Russian, with Uzbek at 92 % (93 % before). On 40 clips of pure Uzbek it added a wrong word to
+  one. These are spliced clips, not people switching languages mid-sentence; short single words
+  can still be missed.
 
 ## Contributing
 
@@ -255,13 +244,14 @@ between versions is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-Copyright © 2026 dilkhushvakhabov.
+Copyright © 2026 dilkhushvakhabov (Gapir).<br>
+Copyright © 2026 shakhzod-designer (changes made in Labbay, from December 2026).
 
-Gapir is free software under the **GNU General Public License, version 3 or later**
-(GPL-3.0-or-later); see [LICENSE](LICENSE).
+Labbay is free software under the **GNU General Public License, version 3 or later**
+(GPL-3.0-or-later), like Gapir; see [LICENSE](LICENSE). It comes with no warranty.
 
-It is built on [tinyasr](https://github.com/dkaraush/tinyasr) by dkaraush and its models,
-which are GPL-3.0-or-later as well. The Uzbek model was trained in collaboration with
-[kotib.ai](https://kotib.ai/). Voice activity detection is
+Speech recognition is [tinyasr](https://github.com/dkaraush/tinyasr) and language detection is
+[tinylid](https://github.com/dkaraush/tinylid), both by dkaraush. The Uzbek model was trained in
+collaboration with [kotib.ai](https://kotib.ai/). Voice activity detection is
 [Silero VAD](https://github.com/snakers4/silero-vad) (MIT). The models were trained mostly on
 [YODAS v3](https://huggingface.co/datasets/espnet/yodas3) (CC BY 3.0).

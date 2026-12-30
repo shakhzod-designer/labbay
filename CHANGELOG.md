@@ -1,6 +1,21 @@
 # Changelog
 
-Notable changes to Gapir. Versions follow [Semantic Versioning](https://semver.org/).
+Notable changes to Labbay. Versions follow [Semantic Versioning](https://semver.org/). Versions
+0.1.1 and earlier are those of [Gapir](https://github.com/dilkhushvakhabov/gapir), which Labbay is
+built on.
+
+## 0.2.0 - 2026-12-30
+
+The first version as Labbay, with a new name, icon and bundle identifier.
+
+- The language (Uzbek, English or Russian) is told from the voice.
+- English and Russian words said inside Uzbek speech are kept instead of dropped.
+- Uzbek is written with `o' g' sh ch`; the new alphabet can be chosen in Settings.
+- With a Bluetooth headset, recording uses the Mac's own microphone, so that music does not
+  drop to call quality. Can be turned off.
+- New interface for Settings, onboarding, the update window and the capsule, with five colours.
+  About is now a page of Settings.
+- The app can be built without Xcode: `scripts/build-clt.sh`.
 
 ## 0.1.1 - 2026-12-04
 

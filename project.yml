@@ -1,9 +1,9 @@
-# Gapir: project definition for XcodeGen (https://github.com/yonaskolb/XcodeGen).
+# Labbay: project definition for XcodeGen (https://github.com/yonaskolb/XcodeGen).
 # Regenerate the Xcode project with:  xcodegen generate
-name: Gapir
+name: Labbay
 
 options:
-  bundleIdPrefix: uz.gapir
+  bundleIdPrefix: uz.labbay
   deploymentTarget:
     macOS: "14.0"
   # Uzbek (Latin) is the source language; English is the second localization.
@@ -15,8 +15,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.1"
-    CURRENT_PROJECT_VERSION: "2"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "3"
     # tinyasr is built for Apple Silicon only.
     ARCHS: arm64
     SWIFT_EMIT_LOC_STRINGS: YES
@@ -36,20 +36,20 @@ settings:
       SWIFT_COMPILATION_MODE: wholemodule
 
 targets:
-  Gapir:
+  Labbay:
     type: application
     platform: macOS
     sources:
-      - path: Gapir
+      - path: Labbay
         excludes:
           - "**/.DS_Store"
     configFiles:
       Debug: Config/Signing.xcconfig
       Release: Config/Signing.xcconfig
     info:
-      path: Gapir/Resources/Info.plist
+      path: Labbay/Resources/Info.plist
       properties:
-        CFBundleDisplayName: Gapir
+        CFBundleDisplayName: Labbay
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # Menu bar app: no Dock icon, no app menu.
@@ -58,7 +58,7 @@ targets:
         LSApplicationCategoryType: public.app-category.productivity
         # "owner/name" on GitHub: where the app looks for a newer release, and the page it
         # opens to download one. A fork puts its own repository here.
-        GapirRepository: dilkhushvakhabov/gapir
+        LabbayRepository: shakhzod-designer/labbay
         # Recognition needs about 150 MB of working memory for a moment. malloc would keep
         # those freed blocks cached for reuse (still counted as the app's memory) although the
         # next dictation may be an hour away; without the cache they go back to the system at
@@ -66,17 +66,17 @@ targets:
         # long one, with no change in speed. Applies to launches from Finder and at login.
         LSEnvironment:
           MallocLargeCache: "0"
-        NSMicrophoneUsageDescription: Gapir nutqingizni matnga aylantiriş uçun mikrofondan foydalanadi. Ovoz kompyuteringizdan taşqariga çiqmaydi.
-        NSHumanReadableCopyright: GPL-3.0-or-later. tinyasr © dkaraush.
+        NSMicrophoneUsageDescription: Labbay nutqingizni matnga aylantiriş uçun mikrofondan foydalanadi. Ovoz kompyuteringizdan taşqariga çiqmaydi.
+        NSHumanReadableCopyright: GPL-3.0-or-later. Gapir © dilkhushvakhabov, tinyasr © dkaraush.
     entitlements:
-      path: Gapir/Resources/Gapir.entitlements
+      path: Labbay/Resources/Labbay.entitlements
       properties:
         # Required by the Hardened Runtime to record from the microphone.
         com.apple.security.device.audio-input: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: uz.gapir.Gapir
-        PRODUCT_NAME: Gapir
+        PRODUCT_BUNDLE_IDENTIFIER: uz.labbay.Labbay
+        PRODUCT_NAME: Labbay
         GENERATE_INFOPLIST_FILE: NO
         # Not sandboxed (event taps and posting keystrokes do not work there), but hardened.
         ENABLE_HARDENED_RUNTIME: YES
@@ -88,30 +88,30 @@ targets:
       - target: TinyASR
     scheme:
       testTargets:
-        - GapirTests
+        - LabbayTests
 
   # Logic tests. They compile the files under test directly, so no app is launched.
-  GapirTests:
+  LabbayTests:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - path: Tests/GapirTests
-      - path: Gapir/ASR/ASREngine.swift
-      - path: Gapir/ASR/Gzip.swift
-      - path: Gapir/ASR/LanguageDetector.swift
-      - path: Gapir/ASR/MixedSpeech.swift
-      - path: Gapir/ASR/ModelCatalog.swift
-      - path: Gapir/Output/TextPostProcessor.swift
-      - path: Gapir/Output/TextChunker.swift
-      - path: Gapir/Audio/LevelMeter.swift
-      - path: Gapir/Audio/InputDevice.swift
-      - path: Gapir/Hotkey/HotkeyStateMachine.swift
-      - path: Gapir/UI/TranscriptTicker.swift
-      - path: Gapir/Updates/ReleaseVersion.swift
-      - path: Gapir/Updates/CodeSignature.swift
+      - path: Tests/LabbayTests
+      - path: Labbay/ASR/ASREngine.swift
+      - path: Labbay/ASR/Gzip.swift
+      - path: Labbay/ASR/LanguageDetector.swift
+      - path: Labbay/ASR/MixedSpeech.swift
+      - path: Labbay/ASR/ModelCatalog.swift
+      - path: Labbay/Output/TextPostProcessor.swift
+      - path: Labbay/Output/TextChunker.swift
+      - path: Labbay/Audio/LevelMeter.swift
+      - path: Labbay/Audio/InputDevice.swift
+      - path: Labbay/Hotkey/HotkeyStateMachine.swift
+      - path: Labbay/UI/TranscriptTicker.swift
+      - path: Labbay/Updates/ReleaseVersion.swift
+      - path: Labbay/Updates/CodeSignature.swift
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: uz.gapir.GapirTests
+        PRODUCT_BUNDLE_IDENTIFIER: uz.labbay.LabbayTests
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
@@ -119,17 +119,17 @@ targets:
       - target: TinyASR
 
   # Command-line check of the tinyasr binding: transcribes audio files.
-  gapir-cli:
+  labbay-cli:
     type: tool
     platform: macOS
     sources:
-      - path: Tools/gapir-cli
-      - path: Gapir/ASR/ASREngine.swift
-      - path: Gapir/ASR/Gzip.swift
+      - path: Tools/labbay-cli
+      - path: Labbay/ASR/ASREngine.swift
+      - path: Labbay/ASR/Gzip.swift
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: uz.gapir.cli
-        PRODUCT_NAME: gapir-cli
+        PRODUCT_BUNDLE_IDENTIFIER: uz.labbay.cli
+        PRODUCT_NAME: labbay-cli
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
     dependencies:

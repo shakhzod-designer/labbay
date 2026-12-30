@@ -12,9 +12,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Gapir version
-      description: Menu bar › About Gapir
-      placeholder: "0.1.0"
+      label: Labbay version
+      description: Settings › App
+      placeholder: "0.2.0"
     validations:
       required: true
   - type: input
@@ -42,7 +42,7 @@ body:
     id: target
     attributes:
       label: For typing problems, the app the text was going into
-      description: And the typing method in Settings › General (keystrokes or paste).
+      description: And the typing method in Settings › Dictation (keystrokes or paste).
       placeholder: "Telegram, keystrokes"
   - type: textarea
     id: more

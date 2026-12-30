@@ -1,4 +1,4 @@
-// Code signing for the Gapir app.
+// Code signing for the Labbay app.
 //
 // Default: ad-hoc ("sign to run locally"), which builds on any Mac with no Apple account.
 // The catch: macOS ties Accessibility / Input Monitoring / Microphone grants to the code
